@@ -80,6 +80,8 @@ table{width:100%;border-collapse:collapse;font-size:18px}
 td{padding:10px 8px;border-bottom:1px solid #ffffff18}
 .tag{display:inline-block;border-radius:8px;padding:3px 10px;font-size:15px;font-weight:700}
 .tag.loup{background:#6b1724}.tag.vill{background:#1c5c3e}
+.modal{position:fixed;inset:0;background:#000000b0;display:flex;align-items:center;justify-content:center;padding:20px;z-index:10}
+.modal .card{max-width:480px;width:100%}
 .progress{display:flex;justify-content:center;gap:6px;margin:10px 0}
 .progress i{width:12px;height:12px;border-radius:50%;background:var(--card2)}
 .progress i.on{background:var(--acc)}
@@ -165,7 +167,7 @@ let tick = null;
 function freshState(names) {
   return { phase: 'setup', names, numWolves: 1, players: [], nightNo: 0, night: null, lastVictim: null, lastElim: null, winner: null };
 }
-function save() { localStorage.setItem(KEY, JSON.stringify(S)); }
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { } }
 function load() { try { return JSON.parse(localStorage.getItem(KEY)); } catch (e) { return null; } }
 
 const $app = document.getElementById('app');
@@ -189,6 +191,8 @@ function render() {
   if (V.rules) h += `<div class="card rulesdoc">${GENERAL_RULES}</div><button class="btn primary block" data-a="closeRules">Fermer</button>`;
   else if (V.sec) h += secView();
   else h += ({ setup: setupView, distribution: distView, night: nightView, morning: morningView, day: dayView, dayResult: dayResultView, end: endView })[S.phase]();
+  if (V.modal) h += `<div class="modal"><div class="card center"><p>${V.modal.text}</p>
+    <div class="row c" style="margin-top:16px"><button class="btn" data-a="modalNo">Annuler</button><button class="btn ${V.modal.danger ? 'danger' : 'primary'}" data-a="modalYes">${V.modal.ok}</button></div></div></div>`;
   $app.innerHTML = h;
   afterRender();
 }
@@ -221,6 +225,7 @@ function pinPad(title, sub) {
       <button class="key fn" data-a="del">⌫</button>
     </div></div>`;
 }
+function ask(text, ok, onOk, danger) { V.modal = { text, ok, onOk, danger }; render(); }
 function startPin(onPin, onCancel) { V.buf = ''; V.err = ''; V.onPin = onPin; V.onCancel = onCancel; }
 
 /* ---------- configuration ---------- */
@@ -234,7 +239,8 @@ function setupView() {
   <div class="card">
     <h2>Joueurs (${n})</h2>
     <p class="mut">Entrez les noms dans l'ordre où les joueurs sont assis autour de la table : l'iPad circulera dans cet ordre pendant la nuit.</p>
-    <form class="row" data-form="add"><input id="nm" placeholder="Nom du joueur" maxlength="20" autocomplete="off" autocorrect="off" autocapitalize="words" enterkeyhint="done"><button class="btn primary" type="submit">Ajouter</button></form>
+    <div class="row"><input id="nm" type="text" placeholder="Nom du joueur" maxlength="20" autocomplete="off" autocorrect="off" autocapitalize="words" enterkeyhint="done"><button class="btn primary" type="button" data-a="add">Ajouter</button></div>
+    <p class="err">${V.nameErr ? esc(V.nameErr) : ''}</p>
     <div class="list">${S.names.map((nm, i) => `<div class="li"><span>${i + 1}. ${esc(nm)}</span><span>
       ${i > 0 ? `<button class="btn small" data-a="up" data-v="${i}" aria-label="Monter">↑</button>` : ''}
       <button class="btn small" data-a="rm" data-v="${i}" aria-label="Retirer">✕</button></span></div>`).join('')}</div>
@@ -248,8 +254,9 @@ function setupView() {
 }
 function addName() {
   const el = document.getElementById('nm'); const name = el.value.trim().replace(/\s+/g, ' ');
-  if (!name) return;
-  if (S.names.some(n => n.toLowerCase() === name.toLowerCase())) { alert('Ce nom est déjà utilisé.'); return; }
+  if (!name) { el.focus(); return; }
+  if (S.names.some(n => n.toLowerCase() === name.toLowerCase())) { V.nameErr = `« ${name} » est déjà dans la liste.`; V.focus = true; render(); return; }
+  V.nameErr = '';
   S.names.push(name); S.numWolves = Math.max(1, Math.round(S.names.length / 4));
   save(); V.focus = true; render();
 }
@@ -433,9 +440,12 @@ function timerTick() {
 
 /* ---------- actions ---------- */
 const A = {
+  add: () => addName(),
+  modalNo: () => { V.modal = null; render(); },
+  modalYes: () => { const m = V.modal; V.modal = null; m.onOk(); },
   rules: () => { V.rules = true; render(); },
   closeRules: () => { V.rules = false; render(); },
-  reset: () => { if (confirm('Abandonner la partie en cours et revenir à la configuration ?')) { stopTimer(); S = freshState(S.names); save(); V = {}; render(); } },
+  reset: () => ask('Abandonner la partie en cours et revenir à la configuration ?', 'Abandonner', () => { stopTimer(); S = freshState(S.names); save(); V = {}; render(); }, true),
   up: i => { i = +i; [S.names[i - 1], S.names[i]] = [S.names[i], S.names[i - 1]]; save(); render(); },
   rm: i => { S.names.splice(+i, 1); save(); render(); },
   wm: () => { S.numWolves = Math.max(1, S.numWolves - 1); save(); render(); },
@@ -488,10 +498,11 @@ const A = {
   },
   elim: () => {
     const p = P(V.sel); if (!p) return;
-    if (!confirm(`Éliminer ${p.name} ? Son rôle sera révélé à tous.`)) return;
-    stopTimer(); p.alive = false; S.lastElim = p.id; S.winner = checkWin(); S.phase = 'dayResult'; save(); V = {}; render();
+    ask(`Éliminer <b>${esc(p.name)}</b> ? Son rôle sera révélé à tous.`, 'Éliminer', () => {
+      stopTimer(); p.alive = false; S.lastElim = p.id; S.winner = checkWin(); S.phase = 'dayResult'; save(); V = {}; render();
+    }, true);
   },
-  noElim: () => { if (!confirm('Personne n\'est éliminé aujourd\'hui ?')) return; stopTimer(); S.lastElim = null; S.phase = 'dayResult'; save(); V = {}; render(); },
+  noElim: () => ask('Personne n\'est éliminé aujourd\'hui ?', 'Confirmer', () => { stopTimer(); S.lastElim = null; S.phase = 'dayResult'; save(); V = {}; render(); }),
   again: () => { S = freshState(S.names); S.numWolves = Math.max(1, Math.round(S.names.length / 4)); save(); V = {}; render(); },
   newGame: () => { S = freshState([]); save(); V = {}; render(); }
 };
@@ -501,7 +512,7 @@ document.addEventListener('click', e => {
   if (!el || el.disabled) return;
   const fn = A[el.dataset.a]; if (fn) fn(el.dataset.v);
 });
-document.addEventListener('submit', e => { e.preventDefault(); if (e.target.dataset.form === 'add') addName(); });
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'nm') { e.preventDefault(); addName(); } });
 
 render();
 </script>
