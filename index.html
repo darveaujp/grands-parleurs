@@ -8,6 +8,9 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Grands Parleurs">
 <meta name="theme-color" content="#fff3dc">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
 <title>Grands Parleurs et Petits Faiseurs</title>
 <script defer src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
@@ -120,6 +123,9 @@ body.night .progress i{border-color:var(--txt)}
 .bilan h3{margin:16px 0 6px;font-size:19px}.bilan ul{margin:0;padding-left:22px}.bilan li{margin:4px 0;font-size:16px}
 th{text-align:left;font-size:14px;padding:6px 4px}
 .ring{background:var(--acc);color:#1b1530;border:3px solid var(--ink);border-radius:14px;padding:10px;font-weight:900;font-size:20px;text-align:center;margin-bottom:12px}
+.trophies{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}.troph{display:flex;gap:12px;align-items:center;border:3px solid var(--ink);border-radius:14px;padding:10px 12px;background:var(--card)}.troph>span{font-size:34px}.troph small{font-weight:800;opacity:.75}
+.surprise{border-style:dashed}.emos{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}.emos .btn{font-size:22px;min-width:48px}
+.av.emo{font-size:26px}
 </style>
 </head>
 <body>
@@ -291,6 +297,31 @@ const Q_BACK = ['Merci aux monteurs de lignes !', 'Hydro a réparé ça en crian
 const Q_SILENCE = ['s\'est fait clouer le bec', 'a été réduit au silence', 'ne placotera plus jamais', 'a perdu la parole pour de bon'];
 const Q_NONE = ['Personne n\'a été réduit au silence. Mystère et boule de gomme !', 'Tout le monde est encore là. Coudonc !', 'Personne n\'a perdu la parole. Ouf !'];
 const Q_SLAQ = ['Bye bye !', 'Ciao bye !', 'La porte est par là !', 'Bon retour à la maison !'];
+const TOPICS = ['Racontez votre pire camping.', 'Quel est le meilleur repas de Noël ?', 'Si vous gagniez à la loto, vous feriez quoi ?', 'Racontez votre pire tempête de neige.', 'Quel super-pouvoir aimeriez-vous avoir ?', 'Quelle est la meilleure saison au Québec, et pourquoi ?', 'Racontez un voyage en char mémorable.', 'Quel animal feriez-vous comme animal de compagnie si tout était permis ?', 'Qu\'est-ce que vous apporteriez sur une île déserte ?', 'Quel est le pire cadeau que vous avez reçu ?', 'Racontez votre meilleure journée à la cabane à sucre.', 'Quel métier feriez-vous dans une autre vie ?', 'Quelle est la chose la plus bizarre que vous avez mangée ?', 'Racontez un souvenir d\'école.', 'Si vous étiez un légume, lequel seriez-vous ?', 'Quelle est votre recette secrète ?', 'Racontez une fois où vous vous êtes perdu.', 'Quel est le meilleur dessert du monde ?', 'Qu\'est-ce que vous feriez avec une journée sans parents ou sans enfants ?', 'Racontez votre pire coup de soleil.', 'Quelle est la meilleure façon de passer un dimanche ?', 'Si vous pouviez parler à un animal, lequel choisiriez-vous ?', 'Racontez une panne de courant que vous avez vécue.', 'Quel est le meilleur film de Noël ?', 'Racontez une chicane de famille célèbre (pour rire !).', 'Quel est votre souvenir de vacances préféré ?', 'Comment survivriez-vous à une invasion de maringouins ?', 'Quel jeu jouiez-vous quand vous étiez petits ?', 'Racontez votre pire coupe de cheveux.', 'Quelle chanson chanteriez-vous au karaoké ?', 'Si vous ouvriez un restaurant, qu\'est-ce qu\'on y mangerait ?', 'Quel est le plus beau cadeau que vous avez donné ?', 'Racontez une fois où vous avez eu vraiment peur.', 'Quelle invention manque au monde ?', 'Comment serait la maison de vos rêves ?', 'Racontez votre plus beau souvenir d\'hiver.'];
+const CARDS = {
+  neige: ['❄️', 'Tempête de neige !', () => 'Les routes sont fermées : personne ne peut être slaqué pendant ce placotage.'],
+  mononcle: ['🍺', 'Mononcle a trop fêté !', w => `Le vote de ${w} compte double au moment de slaquer.`],
+  gorge: ['🤐', 'Mal de gorge !', w => `${w} n'a pas le droit de parler pendant ce placotage : seulement des gestes !`],
+  express: ['⏱️', 'Placotage express !', () => 'Le débat dure seulement 1 minute.'],
+  double: ['🕵️', 'Double défi !', () => 'Chaque joueur peut lancer 2 défis pendant ce placotage.']
+};
+const cardText = () => { const c = CARDS[S.card]; return c ? c[2](S.cardWho != null && P(S.cardWho) ? P(S.cardWho).name : '') : ''; };
+function drawDay() {
+  S.topic = pickOne(TOPICS); S.card = null; S.cardWho = null;
+  if (S.nightNo >= 1 && rnd(100) < 40) { S.card = pickOne(Object.keys(CARDS)); const a = alive(); S.cardWho = a[rnd(a.length)].id; setTimeout(() => S.card && speak(`Carte surprise ! ${CARDS[S.card][1]} ${cardText()}`), 300); }
+}
+const cardHtml = () => S.card && CARDS[S.card] ? `<div class="card center surprise"><p class="mut" style="margin:0">🃏 Carte surprise</p><div class="emo">${CARDS[S.card][0]}</div><h2>${CARDS[S.card][1]}</h2><p style="margin:0">${esc(cardText())}</p></div>` : '';
+const topicHtml = btn => S.topic ? `<div class="card center"><p class="mut" style="margin:0">💡 Sujet de placotage</p><h2 style="margin:6px 0">${esc(S.topic)}</h2>${btn ? '<button class="btn small" data-a="topic">🔀 Autre sujet</button>' : ''}</div>` : '';
+const FAM_KEY = 'grands-parleurs-mots', EMO_KEY = 'grands-parleurs-emo';
+function famWords() { try { return JSON.parse(localStorage.getItem(FAM_KEY)) || []; } catch (e) { return []; } }
+let FILE_WORDS = [];
+const allWords = () => [...new Set(WORDS.concat(FILE_WORDS, famWords()))];
+if (!/rejoindre=/.test(location.hash)) fetch('mots-famille.json', { cache: 'no-cache' }).then(r => r.json()).then(j => {
+  FILE_WORDS = (Array.isArray(j) ? j : j.mots || []).filter(w => typeof w === 'string' && w.trim()).map(w => w.trim());
+  if (S.phase === 'setup') render();
+}).catch(() => { });
+const EMO = (() => { try { return JSON.parse(localStorage.getItem(EMO_KEY)) || {}; } catch (e) { return {}; } })();
+const EMOJIS = ['🦊', '🐻', '🐼', '🐸', '🦉', '🐙', '🦄', '🐢', '🦝', '🐧', '🦁', '🐷', '🐮', '🐔', '🦆', '🐟', '🦋', '🐝', '🍁', '🌲', '⛄', '🔥', '⭐', '🌈', '🍕', '🍟', '🥞', '🍩', '🧀', '🥨', '🎸', '🎩', '👑', '🤠', '🧙', '🤖', '👻', '💩', '🚀', '🏒'];
 const roleSeen = p => p.pin && p.looked !== false;
 const tagOf = p => `<span class="tag ${ROLES[p.role].cls}">${ROLES[p.role].icon} ${ROLES[p.role].name}</span>`;
 
@@ -332,7 +363,7 @@ function checkWin() {
 let lastKey = '';
 const AV_COLORS = [['#ff5a36', '#fff'], ['#2f5bea', '#fff'], ['#0f9a8f', '#fff'], ['#ffc533', '#1b1530'], ['#e0457b', '#fff'], ['#7b48e8', '#fff'], ['#16a06b', '#fff'], ['#ff9a1f', '#1b1530'], ['#1a9bd7', '#fff'], ['#8fd14f', '#1b1530']];
 const avPair = i => AV_COLORS[i % AV_COLORS.length];
-const avHtml = (n, i) => { const [bg, fg] = avPair(i); return `<span class="av" style="background:${bg};color:${fg}">${esc(n.trim().charAt(0).toUpperCase())}</span>`; };
+const avHtml = (n, i) => { const [bg, fg] = avPair(i), e = EMO[n]; return `<span class="av${e ? ' emo' : ''}" style="background:${bg};color:${fg}">${e || esc(n.trim().charAt(0).toUpperCase())}</span>`; };
 function render() {
   if (CLIENT) return renderClient();
   if (inRemote) return;
@@ -398,19 +429,26 @@ function setupView() {
     <p class="mut">Entrez le nom de chaque joueur.</p>
     <div class="row"><input id="nm" type="text" placeholder="Nom du joueur" maxlength="20" autocomplete="off" autocorrect="off" autocapitalize="words" enterkeyhint="done"><button class="btn primary" type="button" data-a="add">Ajouter</button></div>
     <p class="err">${V.nameErr ? esc(V.nameErr) : ''}</p>
-    <div class="list">${S.names.map((nm, i) => `<div class="li"><span>${avHtml(nm, i)}${esc(nm)}</span><span>
+    <div class="list">${S.names.map((nm, i) => `<div class="li"><span><span data-a="emoPick" data-v="${i}" style="cursor:pointer">${avHtml(nm, i)}</span>${esc(nm)}</span><span>
       ${i > 0 ? `<button class="btn small" data-a="up" data-v="${i}" aria-label="Monter">↑</button>` : ''}
-      <button class="btn small" data-a="rm" data-v="${i}" aria-label="Retirer">✕</button></span></div>`).join('')}</div>
+      <button class="btn small" data-a="rm" data-v="${i}" aria-label="Retirer">✕</button></span></div>${V.emoFor === i ? `<div class="emos">${EMOJIS.map(e => `<button class="btn small" data-a="emoSet" data-v="${e}">${e}</button>`).join('')}<button class="btn small" data-a="emoSet" data-v="">${esc(nm.charAt(0).toUpperCase())}</button></div>` : ''}`).join('')}</div>
+    ${n ? '<p class="mut">Touche un avatar pour choisir un emoji.</p>' : ''}
   </div>
   <div class="card"><h2>🎭 Rôles optionnels</h2><p class="mut">Touchez un rôle pour l'activer. Chaque rôle activé est donné en secret à un Petit Faiseur.</p>
     <div class="grid">${Object.entries(SPECIAL).map(([k, r]) => `<div class="pcard ${S.opts[k] ? 'sel' : ''}" data-a="opt" data-v="${k}">${r.icon} ${r.name}<small>${S.opts[k] ? '✓ Activé' : 'Désactivé'}</small></div>`).join('')}</div></div>
+  <div class="card"><h2>🏠 Mots de la famille</h2><p class="mut">Ajoute tes propres mots farfelus (jokes de famille, surnoms…). Ils sont mélangés en secret aux autres et ne s'affichent plus après l'ajout. Sépare plusieurs mots par des virgules.</p>
+    <div class="row"><input id="fw" type="text" maxlength="60" placeholder="Un mot de la famille" autocomplete="off"><button class="btn primary" type="button" data-a="famAdd">Ajouter</button></div>
+    <p class="mut">${famWords().length ? `${pl(famWords().length, 'mot de la famille', 'mots de la famille')} en réserve. ${V.famOk ? '✓ Ajouté !' : ''}` : 'Aucun mot de la famille sur cet appareil.'}${FILE_WORDS.length ? ` Le fichier mots-famille.json en ajoute ${FILE_WORDS.length} sur tous les appareils.` : ''}</p>
+    ${famWords().length ? `<div class="row"><button class="btn small" data-a="famShow">${V.famShow ? '🙈 Cacher les mots' : '👀 Voir les mots'}</button><button class="btn small" data-a="famClear">Tout effacer</button></div>
+    ${V.famShow ? `<p class="mut">Touche un mot pour le supprimer.</p><div class="emos">${famWords().map((w, i) => `<button class="btn small" data-a="famRm" data-v="${i}">${esc(w)} ✕</button>`).join('')}</div>` : ''}` : ''}</div>
   <div class="card center"><p style="margin:0">🤫 Le nombre de Grands Parleurs est choisi automatiquement selon le nombre de joueurs, et il reste <b>secret</b>.</p>
     <p class="mut">${n >= 3 ? `${n} joueurs : c'est parti !` : 'Il faut au moins 3 joueurs (6 ou plus, c\'est encore mieux).'}</p></div>
   <button class="btn primary block" data-a="deal" ${ok ? '' : 'disabled'}>🎲 Distribuer les rôles au hasard</button>
-  <div style="margin-top:20px">${scoresHtml(null, true)}</div>`;
+  <div style="margin-top:20px">${scoresHtml(null, true)}</div>
+  ${matchMedia('(display-mode: standalone)').matches || navigator.standalone ? '' : `<div class="card center"><h2>📲 Installer l'app</h2><p class="mut">Pour l'avoir sur l'écran d'accueil, en plein écran et même sans Internet (sur un seul appareil) :<br>iPad / iPhone : bouton Partager, puis « Sur l'écran d'accueil ».<br>Android : menu ⋮, puis « Installer l'application ».</p>${window.instEvt ? '<button class="btn primary" data-a="install">📲 Installer</button>' : ''}</div>`}`;
 }
 const normW = w => String(w).trim().replace(/^s['’]/i, '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
-const canDefi = id => S.phase === 'day' && !!P(id) && P(id).alive && !(S.defiDone || []).includes(id);
+const canDefi = id => S.phase === 'day' && !!P(id) && P(id).alive && (S.defiDone || []).filter(x => x === id).length < (S.card === 'double' ? 2 : 1);
 function doDefi(by, acc, word) {
   const a = P(acc); if (!canDefi(by) || !a || !a.alive || acc === by || !normW(word)) return;
   const w = P(by).role !== 'loup' && a.role === 'loup' ? (a.words || []).find(x => normW(x) === normW(word)) : null;
@@ -496,7 +534,7 @@ function swapWords(p) {
   const used = p.used || [], old = (p.words || []).filter(w => !used.includes(w));
   p.oldWords = (p.oldWords || []).concat(old);
   const taken = S.players.flatMap(x => (x.words || []).concat(x.oldWords || []));
-  const fresh = shuffle(WORDS.filter(w => !taken.includes(w))).slice(0, old.length);
+  const fresh = shuffle(allWords().filter(w => !taken.includes(w))).slice(0, old.length);
   if (fresh.length < old.length) return;
   p.words = used.concat(fresh); p.swaps = (p.swaps || 0) + 1;
   if (old.includes(S.foWord)) S.foWord = fresh[rnd(fresh.length)];
@@ -527,6 +565,32 @@ if ('speechSynthesis' in window) { pickVoice(); speechSynthesis.onvoiceschanged 
 function speak(t) {
   if (S.voice === false || !('speechSynthesis' in window)) return;
   try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = frVoice ? frVoice.lang : 'fr-FR'; if (frVoice) u.voice = frVoice; u.rate = .95; speechSynthesis.speak(u); } catch (e) { }
+}
+function sfx(kind) {
+  if (S.voice === false) return;
+  try {
+    const c = T.ctx || (T.ctx = new (window.AudioContext || window.webkitAudioContext)()); if (c.state === 'suspended') c.resume();
+    const t0 = c.currentTime, g = c.createGain(); g.connect(c.destination);
+    const tone = (type, f1, f2, a, b, vol) => { const o = c.createOscillator(), gg = c.createGain(); o.type = type; o.frequency.setValueAtTime(f1, t0 + a); o.frequency.exponentialRampToValueAtTime(f2, t0 + b); o.connect(gg); gg.connect(c.destination);
+      gg.gain.setValueAtTime(.001, t0 + a); gg.gain.exponentialRampToValueAtTime(vol, t0 + a + .05); gg.gain.exponentialRampToValueAtTime(.001, t0 + b); o.start(t0 + a); o.stop(t0 + b + .05); };
+    if (kind === 'out') {
+      const n = c.createBufferSource(), b = c.createBuffer(1, c.sampleRate * .7 | 0, c.sampleRate), d = b.getChannelData(0);
+      for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (Math.random() < .25 ? 1 : .08);
+      n.buffer = b; n.connect(g); g.gain.setValueAtTime(.4, t0); g.gain.exponentialRampToValueAtTime(.001, t0 + .7); n.start(t0);
+      tone('sawtooth', 140, 30, 0, 1, .25);
+    } else if (kind === 'back') { tone('square', 1800, 1700, 0, .06, .25); tone('sine', 220, 880, .12, .8, .2); }
+  } catch (e) { }
+}
+function suspense(on) {
+  try {
+    if (T.drone) { const d = T.drone; T.drone = null; d.g.gain.setTargetAtTime(0, d.c.currentTime, .3); setTimeout(() => d.o.forEach(o => { try { o.stop(); } catch (x) { } }), 1500); }
+    if (!on || S.voice === false || !T.ctx) return;
+    const c = T.ctx, g = c.createGain(), lfo = c.createOscillator(), lg = c.createGain();
+    g.gain.value = 0; g.gain.setTargetAtTime(.05, c.currentTime, 1.5); g.connect(c.destination);
+    const o = [55, 82.4, 110.6].map(f => { const x = c.createOscillator(); x.type = 'triangle'; x.frequency.value = f; x.connect(g); x.start(); return x; });
+    lfo.frequency.value = .4; lg.gain.value = .025; lfo.connect(lg); lg.connect(g.gain); lfo.start(); o.push(lfo);
+    T.drone = { c, g, o };
+  } catch (e) { }
 }
 function countdown(ms, onDone) { V.until = Date.now() + ms; V.onDone = onDone; }
 function startNight() {
@@ -701,6 +765,11 @@ function suspectsHtml() {
 const fmt = s => `${Math.floor(Math.abs(s) / 60)}:${String(Math.abs(s) % 60).padStart(2, '0')}`;
 function dayView() {
   if (V.defi) return defiView();
+  let h = dayView0().replace('— Débat et vote</div>', '— Débat et vote</div>' + cardHtml() + topicHtml(true));
+  if (S.card === 'neige') h = h.replace(/<div class="card"><h2>⚖️ Slaquer[\s\S]*$/, `<div class="card center"><h2>❄️ Tempête de neige</h2><p>Personne ne peut être slaqué pendant ce placotage.</p><button class="btn primary" data-a="noElim">Terminer le placotage</button></div>`);
+  return h;
+}
+function dayView0() {
   const a = alive(), sel = V.sel != null ? P(V.sel) : null;
   return `<div class="phase">Placotage n°${S.nightNo + 1} — Débat et vote</div>
   ${S.nightNo ? suspectsHtml() : `<div class="card center"><h2 style="margin-top:0">💬 Premier placotage</h2><p style="margin:0">Pas encore de victime. Grands Parleurs, c'est le moment de placer votre premier mot farfelu dans la conversation… Petits Faiseurs, ouvrez grand les oreilles !</p></div>`}
@@ -760,6 +829,20 @@ function lwHtml(id) {
   return `<div class="card" style="margin:14px 0 0"><p>${esc(p.name)}, écris tes dernières paroles :</p><div class="row"><input id="lw" type="text" maxlength="120" placeholder="Un dernier mot pour le party…" autocomplete="off"><button class="btn primary" data-a="lwSave" data-v="${id}">Dire</button></div>
     <div style="margin-top:10px"><button class="btn small" data-a="lwOpen" data-v="">Annuler</button></div></div>`;
 }
+function trophiesHtml() {
+  const L = S.log || [], inc = (o, k, n = 1) => { o[k] = (o[k] || 0) + n; };
+  const susTo = {}, good = {}, defOk = {}, wd = {};
+  L.forEach(e => { if (e.t === 'n') Object.entries(e.sus).forEach(([a, t]) => { inc(susTo, t); if (P(t).role === 'loup') inc(good, a); }); if (e.t === 'c' && e.ok) { inc(defOk, e.by); inc(good, e.by, 2); } });
+  const top = (o, ok = () => true) => { const ks = Object.keys(o).filter(k => o[k] > 0 && ok(P(+k))); if (!ks.length) return null; const m = Math.max(...ks.map(k => o[k])); return ks.filter(k => o[k] === m).map(Number); };
+  const names = ids => ids.map(id => `<b>${esc(P(id).name)}</b>`).join(' et ');
+  const tr = [], gps = S.players.filter(p => p.role === 'loup');
+  const det = top(good, p => p.role !== 'loup'); if (det) tr.push(['🕵️', 'Meilleur détective', names(det)]);
+  if (gps.length) { const m = Math.min(...gps.map(p => susTo[p.id] || 0)); tr.push(['🤫', 'Grand Parleur le plus discret', names(gps.filter(p => (susTo[p.id] || 0) === m).map(p => p.id))]); }
+  const sus = top(susTo); if (sus) tr.push(['🎯', 'Le plus soupçonné', names(sus)]);
+  const ch = top(defOk); if (ch) tr.push(['🏆', 'Champion des défis', names(ch)]);
+  gps.forEach(p => inc(wd, p.id, (p.used || []).length)); const kw = top(wd); if (kw) tr.push(['🗣️', 'Le plus bavard (mots placés)', names(kw)]);
+  return tr.length ? `<div class="card"><h2>🏅 Trophées</h2><div class="trophies">${tr.map(([i, t, n]) => `<div class="troph"><span>${i}</span><div><small>${t}</small><br>${n}</div></div>`).join('')}</div></div>` : '';
+}
 function bilanHtml() {
   const nm = id => `<b>${esc(P(id).name)}</b>`, tg = r => `${ROLES[r].icon} ${ROLES[r].name}`;
   const WHY = { mots: 'les Grands Parleurs n\'avaient pas tous placé leurs mots', grandmere: 'la Grand-Mère veillait', recrue: 'recrutement en cours', defi: 'un défi avait été réussi' };
@@ -796,7 +879,7 @@ return `<div class="card center"><div class="emo">${v ? '🔨' : '🗣️'}</div
   <div class="card"><h2>Les rôles</h2><table>${S.players.map(p => `<tr><td><b>${esc(p.name)}</b></td>
     <td><span class="tag ${ROLES[p.role].cls}">${ROLES[p.role].icon} ${ROLES[p.role].name}</span>${p.recruited ? ' <small class="mut">(recruté)</small>' : ''}</td>
     <td class="mut">${p.alive ? 'En vie' : 'Éliminé(e)'}</td></tr>`).join('')}</table></div>
-  ${bilanHtml()}${scoresHtml(S.names)}
+  ${trophiesHtml()}${bilanHtml()}${scoresHtml(S.names)}
   <div class="row c"><button class="btn primary" data-a="again">🔁 Rejouer avec les mêmes joueurs</button><button class="btn" data-a="newGame">Nouvelle partie</button></div>`;
 }
 
@@ -819,7 +902,7 @@ function timerTick() {
 /* ---------- actions ---------- */
 const A = {
   add: () => addName(),
-  voice: () => { S.voice = S.voice === false; save(); if (S.voice) speak('Voix activée.'); else if ('speechSynthesis' in window) speechSynthesis.cancel(); render(); },
+  voice: () => { S.voice = S.voice === false; save(); if (!S.voice) suspense(false); if (S.voice) speak('Voix activée.'); else if ('speechSynthesis' in window) speechSynthesis.cancel(); render(); },
   modalNo: () => { V.modal = null; render(); },
   modalYes: () => { const m = V.modal; V.modal = null; m.onOk(); },
   rules: () => { V.rules = true; render(); },
@@ -829,7 +912,7 @@ const A = {
   rm: i => { S.names.splice(+i, 1); save(); render(); },
   deal: () => {
     const wolfIdx = new Set(shuffle(S.names.map((_, i) => i)).slice(0, wolfCount(S.names.length)));
-    const pool = shuffle(WORDS.slice());
+    const pool = shuffle(allWords());
     const K = S.keep || {};
     S.tokens = {};
     S.players = S.names.map((name, i) => ({ id: i, name, role: wolfIdx.has(i) ? 'loup' : 'villageois', pin: (K[name] && K[name].pin) || null, alive: true, looked: false }));
@@ -867,7 +950,7 @@ const A = {
   nSleep: () => {
     const cs = S.consultS || 45;
     V.quip = pickOne(Q_OUT);
-    speak(V.quip + ' Panne de courant au party ! Tout le monde ferme les yeux.');
+    sfx('out'); suspense(true); const q = V.quip; setTimeout(() => speak(q + ' Panne de courant au party ! Tout le monde ferme les yeux.'), 900);
     V.nstep = 'sleep';
     countdown(CLOSE_EYES_MS, () => {
       V.nstep = 'consult';
@@ -879,7 +962,7 @@ const A = {
         countdown(WOLF_SLEEP_MS, () => {
           S.night.stage = 'pass'; save();
           V = { nstep: 'pass' };
-          speak(pickOne(Q_BACK) + ' Le courant revient ! Tout le monde ouvre les yeux. Chacun va maintenant à l\'appareil, à son tour, dans n\'importe quel ordre.');
+          suspense(false); sfx('back'); speak(pickOne(Q_BACK) + ' Le courant revient ! Tout le monde ouvre les yeux. Chacun va maintenant à l\'appareil, à son tour, dans n\'importe quel ordre.');
           render();
         });
         render();
@@ -929,7 +1012,7 @@ const A = {
     if (v === 'oui') {
       const taken = S.players.flatMap(x => x.words || []);
       p.prevRole = p.role; p.role = 'loup'; p.recruited = true; p.joined = S.nightNo; p.used = [];
-      p.words = shuffle(WORDS.filter(w => !taken.includes(w))).slice(0, WORDS_PER_WOLF);
+      p.words = shuffle(allWords().filter(w => !taken.includes(w))).slice(0, WORDS_PER_WOLF);
     }
     V.sel = null; V.ans = null; save(); render();
   },
@@ -950,7 +1033,7 @@ const A = {
   dgAcc: id => { if (V.defi) { V.defi.acc = +id; render(); } },
   dgGo: () => { const D = V.defi, el = document.getElementById('dg'); if (!D || D.acc == null || !el || !el.value.trim()) return; V.defi = null; doDefi(D.by, D.acc, el.value); render(); },
   dgX: () => { V.defi = null; render(); },
-  toDay: () => { S.defiDone = []; S.defiMsg = null; S.phase = 'day'; save(); V = {}; stopTimer(); T.rem = 180; render(); },
+  toDay: () => { S.defiDone = []; S.defiMsg = null; S.phase = 'day'; drawDay(); save(); V = {}; stopTimer(); T.rem = S.card === 'express' ? 60 : 180; render(); },
   tset: s => { stopTimer(); T.rem = +s; render(); },
   ttoggle: () => {
     if (!T.ctx) { try { T.ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { } }
@@ -971,6 +1054,15 @@ const A = {
   },
   noElim: () => ask('Ne slaquer personne cette fois-ci ?', 'Confirmer', () => { stopTimer(); S.lastElim = null; S.revenge = null; S.revengeHit = null; S.elimTicoune = false; (S.log = S.log || []).push({ t: 'd', no: S.nightNo + 1, elim: null }); S.phase = 'dayResult'; save(); V = {}; render(); }),
   again: () => replay(S.names),
+  emoPick: i => { V.emoFor = V.emoFor === +i ? null : +i; render(); },
+  emoSet: e => { const nm = S.names[V.emoFor]; if (nm != null) { if (e) EMO[nm] = e; else delete EMO[nm]; try { localStorage.setItem(EMO_KEY, JSON.stringify(EMO)); } catch (x) { } } V.emoFor = null; render(); },
+  famAdd: () => { const el = document.getElementById('fw'); const add = (el ? el.value : '').split(',').map(w => w.trim().replace(/\s+/g, ' ')).filter(w => w);
+    if (!add.length) return; try { localStorage.setItem(FAM_KEY, JSON.stringify([...new Set(famWords().concat(add))])); } catch (x) { } V.famOk = true; render(); const n = document.getElementById('fw'); if (n) { n.value = ''; n.focus(); } },
+  famShow: () => { V.famShow = !V.famShow; V.famOk = false; render(); },
+  famRm: i => { const l = famWords(); l.splice(+i, 1); try { localStorage.setItem(FAM_KEY, JSON.stringify(l)); } catch (x) { } V.famOk = false; render(); },
+  famClear: () => ask('Effacer tous les mots de la famille ?', 'Effacer', () => { localStorage.removeItem(FAM_KEY); V.famOk = false; render(); }, true),
+  install: () => { const e = window.instEvt; if (e) { e.prompt(); window.instEvt = null; render(); } },
+  topic: () => { const o = S.topic; while (S.topic === o) S.topic = pickOne(TOPICS); save(); render(); },
   lwOpen: v => { V.lwFor = v === '' || v == null ? null : +v; render(); },
   lwSave: id => { const el = document.getElementById('lw'); V.lwFor = null; setLw(+id, el ? el.value : ''); },
   clearScores: () => ask('Effacer tout le tableau des scores ?', 'Effacer', () => { localStorage.removeItem(SCORE_KEY); render(); }, true),
@@ -1081,18 +1173,18 @@ function remoteView(c) {
       return actView(p).replace(/<button id="cf"[^>]*>Confirmer<\/button>/, `<button id="cf" class="btn primary block" data-a="nConfirm" ${ok ? '' : 'disabled'}>${ok ? 'Confirmer' : (V.ans == null ? 'Réponds à la question' : 'Touche un nom')}</button>`);
     });
   }
-  if (S.phase === 'end') return top + `<div class="card center"><h2>${S.winner === 'village' ? 'Les Petits Faiseurs ont gagné !' : 'Les Grands Parleurs ont gagné !'}</h2><p>Regarde l'appareil maître pour voir tous les rôles.</p></div>` + bilanHtml();
+  if (S.phase === 'end') return top + `<div class="card center"><h2>${S.winner === 'village' ? 'Les Petits Faiseurs ont gagné !' : 'Les Grands Parleurs ont gagné !'}</h2><p>Regarde l'appareil maître pour voir tous les rôles.</p></div>` + trophiesHtml() + bilanHtml();
   if (S.phase === 'distribution') return top + `<div class="card center"><div class="emo">🎭</div><p>${roleSeen(p) ? 'Attends que tout le monde ait découvert son rôle.' : 'Ton rôle t\'attend !'}</p>${roleBtn}</div>`;
   const lw = canLw(p.id) && !(S.lw || {})[p.id] ? `<div class="card" style="margin-top:14px"><p>🪦 Écris tes dernières paroles. Elles seront affichées et lues sur l'appareil maître :</p><div class="row"><input id="lw" type="text" maxlength="120" placeholder="Un dernier mot pour le party…" autocomplete="off"><button class="btn primary" data-a="rLw">Dire</button></div></div>` : '';
   const tm = S.phase === 'day' ? `<div class="timer" id="rtm"></div>` : '';
   if (S.phase === 'day' && rv.defi && canDefi(p.id)) return top + defiForm(p.id, rv.defi.acc, 'rAcc', 'rDg', 'rDefiX');
-  const dg = S.phase === 'day' ? defiBanner() + (canDefi(p.id) ? `<div class="center" style="margin-bottom:14px"><button class="btn" data-a="rDefi">🕵️ Lancer un défi</button></div>` : '') : '';
+  const dg = S.phase === 'day' ? cardHtml() + topicHtml(false) + defiBanner() + (canDefi(p.id) ? `<div class="center" style="margin-bottom:14px"><button class="btn" data-a="rDefi">🕵️ Lancer un défi</button></div>` : '') : '';
   return top + lw + dg + `<div class="card center">${tm}${p.alive ? '<div class="emo">💬</div><p>Suis le jeu sur l\'appareil maître.</p>' : '<div class="emo">💀</div><p>Tu as été éliminé(e). Reste silencieux et ne révèle rien !</p>'}${roleBtn}</div>`;
 }
 function sendView(c) {
   if (!c.conn.open) return;
   if (c.pid != null && (!S.tokens || S.tokens[c.pid] !== c.token || !P(c.pid))) { c.pid = null; try { c.conn.send({ t: 'out' }); } catch (e) { } }
-  const msg = { t: 'view', html: remoteView(c), buzz: buzzKey(c.pid), timer: S.phase === 'day' ? { rem: T.rem, run: T.run } : null, night: S.phase === 'night' && !(c.pid != null && RV[c.pid] && RV[c.pid].showRole), me: c.pid,
+  const msg = { t: 'view', emo: EMO, html: remoteView(c), buzz: buzzKey(c.pid), timer: S.phase === 'day' ? { rem: T.rem, run: T.run } : null, night: S.phase === 'night' && !(c.pid != null && RV[c.pid] && RV[c.pid].showRole), me: c.pid,
     players: S.players.map(x => ({ id: x.id, name: x.name, alive: x.alive, pin: !!x.pin })) };
   const k = JSON.stringify(msg); if (k === c.last) return; c.last = k;
   try { c.conn.send(msg); } catch (e) { }
@@ -1177,6 +1269,7 @@ function onMasterMsg(d) {
   if (!d || d.t === 'ping') return;
   if (d.t === 'view') {
     CL.view = d; S.players = d.players || [];
+    if (d.emo) { Object.keys(EMO).forEach(k => delete EMO[k]); Object.assign(EMO, d.emo); }
     CL.tm = d.timer ? { end: d.timer.run ? Date.now() + d.timer.rem * 1000 : null, rem: d.timer.rem, beeped: CL.tm && CL.tm.beeped && d.timer.run } : null;
     if (d.buzz !== CL.buzz) { CL.buzz = d.buzz; if (d.buzz) { try { navigator.vibrate && navigator.vibrate([250, 120, 250]); } catch (e) { } beep(); } }
   } else if (d.t === 'out') { CL.me = null; localStorage.removeItem(CLIENT_KEY); } else if (d.t === 'id') {
@@ -1239,7 +1332,7 @@ document.addEventListener('click', e => {
   }
   const fn = A[el.dataset.a]; if (fn) fn(el.dataset.v);
 });
-document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'nm') { e.preventDefault(); addName(); } });
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'nm') { e.preventDefault(); addName(); } if (e.key === 'Enter' && e.target.id === 'fw') { e.preventDefault(); A.famAdd(); } });
 
 // Reprise après un rafraîchissement : retour à la liste des joueurs pas encore passés
 if (!CLIENT && S.phase === 'night' && S.night && S.night.stage === 'pass') {
@@ -1249,6 +1342,8 @@ if (!CLIENT && S.phase === 'night' && S.night && S.night.stage === 'pass') {
   save();
 }
 if (CLIENT) startClient(); else render();
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => { });
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); window.instEvt = e; if (!CLIENT && S.phase === 'setup') render(); });
 window.addEventListener('pagehide', () => { try { (CLIENT ? CL.peer : NET.peer).destroy(); } catch (e) { } });
 setInterval(() => { if (!CLIENT) NET.conns.forEach(c => { try { c.conn.open && c.conn.send({ t: 'ping' }); } catch (e) { } }); }, 4000);
 window.addEventListener('load', () => { if (CLIENT) clientConnect(); else if (localStorage.getItem(ROOM_KEY)) startHost(); });
