@@ -113,6 +113,12 @@ const RULES = {
       <li>Un Grand Parleur qui a placé ses 3 mots a un <b>free pass</b> pour le reste de la partie.</li>
       <li>Pendant la panne, sur l'iPad, tu indiques honnêtement les mots que tu as placés.</li>
     </ul>
+    <h3>🤝 Le recrutement</h3>
+    <ul>
+      <li>Si tu te retrouves <b>seul(e) Grand Parleur</b> et qu'il reste au moins 6 joueurs en vie, tu peux, une fois par partie, <b>recruter</b> un Petit Faiseur au lieu de faire taire quelqu'un.</li>
+      <li>À la panne suivante, il reçoit un <b>ultimatum</b> en secret : s'il accepte, il devient Grand Parleur ; s'il refuse, il est slaqué.</li>
+      <li>Personne ne sait s'il y a eu un recrutement.</li>
+    </ul>
     <h3>🔌 La panne de courant</h3>
     <ul>
       <li>Quand la voix dit « Panne de courant au party ! », ferme les yeux comme tout le monde.</li>
@@ -177,6 +183,12 @@ const GENERAL_RULES = `
     <li>Les joueurs débattent (un minuteur est disponible), puis votent à main levée. Le joueur le plus voté est <b>slaqué</b> du party et son rôle est révélé.</li>
     <li>Les joueurs éliminés ne parlent plus et ne votent plus.</li>
   </ul>
+  <h3>🤝 Le recrutement</h3>
+  <ul>
+    <li>Un Grand Parleur seul en vie peut, une fois par partie (s'il reste au moins 6 joueurs), recruter un Petit Faiseur au lieu de faire taire quelqu'un.</li>
+    <li>À la panne suivante, le joueur recruté reçoit un ultimatum en secret : devenir Grand Parleur, ou être slaqué.</li>
+    <li>Quand personne n'est réduit au silence, l'app ne dit jamais pourquoi.</li>
+  </ul>
   <h3>🎭 Rôles optionnels</h3>
   <ul>
     <li>À la configuration, on peut activer des rôles spéciaux. Chacun est donné en secret à un Petit Faiseur.</li>
@@ -209,7 +221,9 @@ const WORDS = ['tuque', 'mitaines', 'gougounes', 'bobettes', 'barniques', 'sacoc
 const WORDS_PER_WOLF = 3;
 // Pour faire taire la nuit n, chaque Grand Parleur en vie doit avoir placé au moins n mots (free pass une fois ses 3 mots placés).
 const wordsNeeded = n => Math.min(n, WORDS_PER_WOLF);
-const wolfReady = (w, n) => (w.used || []).length >= wordsNeeded(n);
+const wolfReady = (w, n) => (w.used || []).length >= wordsNeeded(n - (w.joined || 0));
+const RECRUIT_MIN_ALIVE = 6;
+const canRecruit = p => p.role === 'loup' && !S.recruitUsed && !S.recruit && wolves().filter(w => w.alive).length === 1 && alive().length >= RECRUIT_MIN_ALIVE;
 
 /* ---------- état ---------- */
 const SPECIAL = {
@@ -386,6 +400,7 @@ function roleCard(p) {
     pack = `<div class="pack" style="margin-bottom:10px">🗣️ Tes mots farfelus : ${words}<br><small>${used.length >= WORDS_PER_WOLF ? 'Tes 3 mots sont placés : free pass pour le reste de la partie !' : `Mots placés : ${used.length}/${WORDS_PER_WOLF}`}</small></div>`
       + `<div class="pack">${others.length ? `🗣️ Ta clique : ${others.map(w => w.alive ? `<b>${esc(w.name)}</b>` : `<s>${esc(w.name)}</s> (éliminé)`).join(', ')}` : '🗣️ Tu es le seul Grand Parleur du party.'}</div>`;
   }
+  if (p.recruited) pack = `<div class="pack" style="margin-bottom:10px">🤝 Tu as accepté l'ultimatum : tu es maintenant un Grand Parleur ! Tes mots sont exigés à partir de la panne qui suit ton recrutement.</div>` + pack;
   if (p.role === 'fouineux' && S.foWord) pack = `<div class="pack">👂 Un des mots farfelus des Grands Parleurs : <b>« ${esc(S.foWord)} »</b></div>`;
   if (p.role === 'matante') pack = `<div class="pack">🔍 Tes découvertes : ${(p.seen || []).length ? p.seen.map(id => `<b>${esc(P(id).name)}</b> : ${ROLES[P(id).role].name}`).join(' · ') : 'aucune pour l\'instant'}</div>`;
   if (p.role === 'ticoune' && p.outed) pack = `<div class="pack">🤪 Le party t'a déjà slaqué une fois : tu restes, mais tu ne votes plus.</div>`;
@@ -441,16 +456,33 @@ function actView(p) {
       ${t ? `<p>🔍 Ce que tu as découvert :</p><div class="big">${esc(t.name)}</div><p>est ${tagOf(t)}</p>` : '<div style="font-size:60px">✅</div><p>Ton choix est enregistré.</p>'}
       <p class="mut">Garde l'iPad jusqu'à la fin du décompte : chaque tour dure le même temps pour tout le monde.</p>
       <button id="nx" class="btn primary block" data-a="peekDone" style="margin-top:14px" disabled>🙈 Cacher et passer l'iPad</button></div>`; }
+  const R0 = S.recruit;
+  if (R0 && R0.target === p.id && R0.night < S.nightNo && !R0.answered)
+    return `<div class="card center"><div style="font-size:60px">📩</div><h2>Ultimatum !</h2>
+      <p>Un Grand Parleur veut te <b>recruter</b>.</p>
+      <p>Si tu acceptes, tu deviens <b>Grand Parleur</b> : tu reçois 3 mots farfelus et tu joues avec la clique.<br>Si tu refuses, tu seras <b>slaqué(e)</b> à la fin de la panne.</p>
+      <div class="row c" style="margin-top:14px"><button class="btn primary" data-a="ult" data-v="oui">🤝 J'accepte</button><button class="btn danger" data-a="ult" data-v="non">✋ Je refuse</button></div>
+      <p class="mut">Ensuite, fais ton choix comme d'habitude.</p></div>`;
   let targets = alive().filter(x => x.id !== p.id), hint;
   const chip = (v, label, on) => `<button class="btn small ${on ? 'primary' : ''}" data-a="ans" data-v="${v}">${label}</button>`;
   let q, chips;
-  if (isW) {
+  if (isW && p.recruited && p.joined === S.nightNo) {
+    if (V.ans == null) V.ans = [];
+    const cl = wolves().filter(w => w.alive && w.id !== p.id).map(w => `<b>${esc(w.name)}</b>`).join(', ');
+    q = `🤝 Bienvenue dans la clique avec ${cl} ! Tes mots farfelus : <b>${p.words.map(esc).join(' · ')}</b>. Ils seront exigés à partir de la prochaine panne.`; chips = '';
+    hint = 'Touche la victime de ton choix.';
+  } else if (isW) {
     const left = (p.words || []).filter(w => !(p.used || []).includes(w));
     if (!left.length && V.ans == null) V.ans = [];
     q = 'Quels mots as-tu réussi à placer pendant le placotage ?';
     chips = left.length ? left.map(w => chip(esc(w), esc(w), (V.ans || []).includes(w))).join('') + chip('__none', 'Aucun', V.ans && !V.ans.length)
       : chip('__pass', '✅ Free pass : tes 3 mots sont placés', true);
     hint = 'Touche la victime choisie par la clique.';
+    if (canRecruit(p)) {
+      const mc = (v, label) => `<button class="btn small ${(V.mode || 'kill') === v ? 'primary' : ''}" data-a="mode" data-v="${v}">${label}</button>`;
+      chips += `</div><p>Tu es seul(e) : que veux-tu faire pendant cette panne ?</p><div class="row c">${mc('kill', '🤫 Faire taire')}${mc('recruit', '🤝 Recruter')}`;
+      if (V.mode === 'recruit') hint = 'Touche le Petit Faiseur à recruter : il recevra ton ultimatum à la prochaine panne.';
+    }
   } else if (p.role === 'grandmere') {
     if (V.ans == null) V.ans = [];
     const last = S.lastProtect != null ? P(S.lastProtect) : null;
@@ -481,13 +513,14 @@ function updConfirm() {
 }
 function resolveNight() {
   const N = S.night, tally = {};
-  wolves().filter(w => w.alive).forEach(w => { const t = N.votes[w.id]; tally[t] = (tally[t] || 0) + 1; });
+  wolves().filter(w => w.alive).forEach(w => { const t = N.votes[w.id]; if (t != null) tally[t] = (tally[t] || 0) + 1; });
   const keys = Object.keys(tally), max = Math.max(...keys.map(k => tally[k]));
   const top = keys.filter(k => tally[k] === max);
   const ready = wolves().filter(w => w.alive).every(w => wolfReady(w, S.nightNo));
-  let victim = ready ? +top[rnd(top.length)] : null;
-  S.saved = victim != null && victim === N.protect;
-  if (S.saved) victim = null;
+  let victim = ready && top.length ? +top[rnd(top.length)] : null;
+  if (victim != null && victim === N.protect) victim = null;
+  const R = S.recruit;
+  if (R && R.night < S.nightNo) { if (R.answered === 'non' && P(R.target).alive) victim = R.target; S.recruit = null; }
   S.lastProtect = N.protect != null ? N.protect : null;
   if (victim != null) P(victim).alive = false;
   S.revenge = victim != null && P(victim).role === 'beaufrere' ? victim : null; S.revengeHit = null;
@@ -514,7 +547,7 @@ function morningView() {
     <h2>Le courant revient !</h2><p>Tout le monde se réveille et se rassemble autour de l'iPad.</p>
     <button class="btn primary" data-a="reveal" style="margin-top:10px">Découvrir ce qui s'est passé pendant la panne</button></div>`;
   if (!v) return `<div class="phase">💬 Placotage n°${S.nightNo + 1}</div><div class="card center"><div style="font-size:70px">😅</div>
-    <h2>Personne n'a été réduit au silence pendant la panne !</h2><p>${S.saved ? '👵 La Grand-Mère veillait : elle a protégé la bonne personne !' : 'Les Grands Parleurs n\'ont pas tous réussi à placer leur mot farfelu… ils sont restés sans voix.'}</p>
+    <h2>Personne n'a été réduit au silence pendant la panne !</h2><p>Pourquoi ? Mystère… 🤫</p>
     ${suspectsHtml()}
     <div style="margin-top:14px"><button class="btn primary" data-a="toDay">Commencer le débat</button></div></div>`;
   return `<div class="phase">💬 Placotage n°${S.nightNo + 1}</div><div class="card center"><div style="font-size:70px">💀</div>
@@ -577,7 +610,7 @@ function endView() {
     <h2 style="font-size:34px">${v ? 'Les Petits Faiseurs ont gagné !' : 'Les Grands Parleurs ont gagné !'}</h2>
     <p>${v ? 'Tous les Grands Parleurs ont été éliminés.' : 'Les Grands Parleurs sont désormais aussi nombreux que les Petits Faiseurs.'}</p></div>
   <div class="card"><h2>Les rôles</h2><table>${S.players.map(p => `<tr><td><b>${esc(p.name)}</b></td>
-    <td><span class="tag ${ROLES[p.role].cls}">${ROLES[p.role].icon} ${ROLES[p.role].name}</span></td>
+    <td><span class="tag ${ROLES[p.role].cls}">${ROLES[p.role].icon} ${ROLES[p.role].name}</span>${p.recruited ? ' <small class="mut">(recruté)</small>' : ''}</td>
     <td class="mut">${p.alive ? 'En vie' : 'Éliminé(e)'}</td></tr>`).join('')}</table></div>
   <div class="row c"><button class="btn primary" data-a="again">🔁 Rejouer avec les mêmes joueurs</button><button class="btn" data-a="newGame">Nouvelle partie</button></div>`;
 }
@@ -617,7 +650,7 @@ const A = {
     const others = shuffle(S.players.filter(p => p.role !== 'loup'));
     Object.keys(SPECIAL).filter(k => S.opts[k]).forEach(k => { const p = others.shift(); if (p) p.role = k; });
     const ws = S.players.filter(p => p.role === 'loup').flatMap(p => p.words);
-    S.foWord = ws[rnd(ws.length)]; S.lastProtect = null; S.revenge = null; S.revengeHit = null; S.saved = false; S.elimTicoune = false;
+    S.foWord = ws[rnd(ws.length)]; S.recruit = null; S.recruitUsed = false; S.lastProtect = null; S.revenge = null; S.revengeHit = null; S.saved = false; S.elimTicoune = false;
     S.phase = 'distribution'; S.nightNo = 0; S.winner = null; save(); V = {}; render();
   },
   who: id => { V.sec = { id: +id, step: 'confirm' }; render(); },
@@ -670,7 +703,7 @@ const A = {
     const N = S.night, p = P(N.order[N.idx]);
     if (p.role === 'loup' && P(V.sel).role === 'loup') { V.err = 'Ce joueur fait partie de ta clique. Choisis un Petit Faiseur.'; V.sel = null; render(); return; }
     if (V.ans == null) return;
-    if (p.role === 'loup') { N.votes[p.id] = V.sel; p.used = (p.used || []).concat(V.ans.filter(w => p.words.includes(w) && !(p.used || []).includes(w))); }
+    if (p.role === 'loup') { if (V.mode === 'recruit' && canRecruit(p)) { S.recruit = { by: p.id, target: V.sel, night: S.nightNo }; S.recruitUsed = true; } else N.votes[p.id] = V.sel; p.used = (p.used || []).concat(V.ans.filter(w => p.words.includes(w) && !(p.used || []).includes(w))); }
     else if (p.role === 'grandmere') N.protect = V.sel;
     else if (p.role === 'matante') { p.seen = (p.seen || []).concat(V.sel); V.peek = V.sel; }
     else (N.sus = N.sus || {})[p.id] = V.sel;
@@ -687,6 +720,18 @@ const A = {
   revenge: () => {
     const t = P(V.sel); if (!t || S.revenge == null) return;
     t.alive = false; S.revengeHit = t.id; S.revenge = null; S.winner = checkWin(); V.sel = null; save(); render();
+  },
+  mode: v => { V.mode = v; V.sel = null; render(); },
+  ult: v => {
+    const p = P(S.night.order[S.night.idx]), R = S.recruit;
+    if (!R || R.target !== p.id || R.answered) return;
+    R.answered = v;
+    if (v === 'oui') {
+      const taken = S.players.flatMap(x => x.words || []);
+      p.prevRole = p.role; p.role = 'loup'; p.recruited = true; p.joined = S.nightNo; p.used = [];
+      p.words = shuffle(WORDS.filter(w => !taken.includes(w))).slice(0, WORDS_PER_WOLF);
+    }
+    V.sel = null; V.ans = null; save(); render();
   },
   opt: k => { S.opts[k] = !S.opts[k]; save(); render(); },
   ans: v => {
