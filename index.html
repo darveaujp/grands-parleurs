@@ -93,6 +93,7 @@ td{padding:10px 8px;border-bottom:1px solid #ffffff18}
 const KEY = 'loups-garous-v1';
 const CLOSE_EYES_MS = 7000;  // temps laissé au village pour fermer les yeux
 const WOLF_SLEEP_MS = 6000;  // temps laissé aux Grands Parleurs pour refermer les yeux
+const TURN_MS = 20000;       // durée identique du tour de chaque joueur pendant la panne
 const MIN_ACT_MS = 5000;     // temps minimal à l'écran pendant le tour de l'iPad (pour tout le monde)
 
 const ROLES = {
@@ -167,7 +168,7 @@ const GENERAL_RULES = `
     <li>« Panne de courant au party ! » : tout le monde ferme les yeux.</li>
     <li>« Grands Parleurs, ouvrez les yeux » : seuls les Grands Parleurs ouvrent les yeux, se reconnaissent et choisissent leur victime <b>en silence, en la pointant du doigt</b>, pendant le temps de concertation choisi.</li>
     <li>« Grands Parleurs, fermez les yeux », puis « Le courant revient ! Tout le monde ouvre les yeux ».</li>
-    <li>L'iPad passe alors de main en main : chacun entre son NIP. Les Grands Parleurs indiquent les mots placés pendant le placotage et touchent la victime convenue ; les Petits Faiseurs disent s'ils ont entendu un mot bizarre et touchent un suspect (ce qui brouille les pistes ; le matin, l'app annonce le joueur le plus soupçonné). Le bouton « Confirmer » reste bloqué quelques secondes pour tout le monde.</li>
+    <li>L'iPad passe alors de main en main : chacun entre son NIP. Chaque tour dure le même temps (20 secondes) pour tout le monde, pour ne rien trahir. Les Grands Parleurs indiquent les mots placés pendant le placotage et touchent la victime convenue ; les Petits Faiseurs disent s'ils ont entendu un mot bizarre et touchent un suspect (ce qui brouille les pistes ; le matin, l'app annonce le joueur le plus soupçonné). Le bouton « Confirmer » reste bloqué quelques secondes pour tout le monde.</li>
     <li>Si les Grands Parleurs n'ont pas tous choisi la même victime, la plus votée est réduite au silence (tirage au sort en cas d'égalité).</li>
   </ul>
   <h3>💬 Le placotage</h3>
@@ -435,9 +436,11 @@ function nightView() {
 }
 function actView(p) {
   const isW = p.role === 'loup', n = S.nightNo;
-  if (V.peek != null) { const t = P(V.peek);
-    return `<div class="card center"><h2>🔍 Ce que tu as découvert</h2><div class="big">${esc(t.name)}</div><p>est ${tagOf(t)}</p>
-      <button class="btn primary block" data-a="peekDone" style="margin-top:14px">🙈 Cacher et passer l'iPad</button></div>`; }
+  if (V.done) { const t = V.peek != null ? P(V.peek) : null;
+    return `<div class="card center"><h2>Fin de ton tour</h2>
+      ${t ? `<p>🔍 Ce que tu as découvert :</p><div class="big">${esc(t.name)}</div><p>est ${tagOf(t)}</p>` : '<div style="font-size:60px">✅</div><p>Ton choix est enregistré.</p>'}
+      <p class="mut">Garde l'iPad jusqu'à la fin du décompte : chaque tour dure le même temps pour tout le monde.</p>
+      <button id="nx" class="btn primary block" data-a="peekDone" style="margin-top:14px" disabled>🙈 Cacher et passer l'iPad</button></div>`; }
   let targets = alive().filter(x => x.id !== p.id), hint;
   const chip = (v, label, on) => `<button class="btn small ${on ? 'primary' : ''}" data-a="ans" data-v="${v}">${label}</button>`;
   let q, chips;
@@ -467,7 +470,10 @@ function actView(p) {
     <div class="grid">${targets.map(t => `<div class="pcard ${V.sel === t.id ? 'sel' : ''}" data-a="pick" data-v="${t.id}">${esc(t.name)}</div>`).join('')}</div>
     <div style="margin-top:18px"><button id="cf" class="btn primary block" data-a="nConfirm" disabled>Confirmer</button></div>`;
 }
+const turnLeft = () => Math.max(V.actStart + TURN_MS, V.doneAt + 3000) - Date.now();
 function updConfirm() {
+  const nx = document.getElementById('nx');
+  if (nx) { const l = Math.ceil(turnLeft() / 1000); nx.disabled = l > 0; nx.textContent = l > 0 ? `🙈 Cacher et passer l'iPad (${l})` : '🙈 Cacher et passer l\'iPad'; return; }
   const b = document.getElementById('cf'); if (!b) return;
   const left = Math.ceil((MIN_ACT_MS - (Date.now() - V.actStart)) / 1000);
   if (left > 0) { b.disabled = true; b.textContent = `Confirmer (${left})`; }
@@ -660,17 +666,18 @@ const A = {
     render();
   },
   nConfirm: () => {
-    if (V.sel == null || Date.now() - V.actStart < MIN_ACT_MS) return;
+    if (V.done || V.sel == null || Date.now() - V.actStart < MIN_ACT_MS) return;
     const N = S.night, p = P(N.order[N.idx]);
     if (p.role === 'loup' && P(V.sel).role === 'loup') { V.err = 'Ce joueur fait partie de ta clique. Choisis un Petit Faiseur.'; V.sel = null; render(); return; }
     if (V.ans == null) return;
     if (p.role === 'loup') { N.votes[p.id] = V.sel; p.used = (p.used || []).concat(V.ans.filter(w => p.words.includes(w) && !(p.used || []).includes(w))); }
     else if (p.role === 'grandmere') N.protect = V.sel;
-    else if (p.role === 'matante') { p.seen = (p.seen || []).concat(V.sel); V.peek = V.sel; save(); render(); return; }
+    else if (p.role === 'matante') { p.seen = (p.seen || []).concat(V.sel); V.peek = V.sel; }
     else (N.sus = N.sus || {})[p.id] = V.sel;
-    A.peekDone();
+    V.done = true; V.doneAt = Date.now(); save(); render();
   },
   peekDone: () => {
+    if (!V.done || turnLeft() > 0) return;
     const N = S.night;
     N.idx++; V = { nstep: 'pass' };
     if (N.idx >= N.order.length) resolveNight();
