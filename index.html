@@ -104,17 +104,26 @@ const RULES = {
   loup: `
     <h3>🎯 Ton objectif</h3>
     <ul><li>Dévorer les villageois jusqu'à ce que les loups-garous soient <b>au moins aussi nombreux</b> que les villageois encore en vie.</li></ul>
+    <h3>🗣️ Tes mots farfelus</h3>
+    <ul>
+      <li>Tu as reçu <b>3 mots farfelus</b> (affichés en haut de ta carte). Pendant le jour, tu dois réussir à en <b>placer un dans la conversation</b>, l'air de rien, sans te faire repérer.</li>
+      <li>Pour dévorer quelqu'un la 1<sup>re</sup> nuit, <b>chaque loup</b> doit avoir placé au moins 1 mot ; la 2<sup>e</sup> nuit, 2 mots ; la 3<sup>e</sup> nuit, 3 mots.</li>
+      <li>Si <b>un seul loup</b> n'a pas placé son mot, <b>personne n'est dévoré</b> cette nuit-là !</li>
+      <li>Un loup qui a placé ses 3 mots a un <b>free pass</b> pour le reste de la partie.</li>
+      <li>La nuit, sur l'iPad, tu indiques honnêtement les mots que tu as placés.</li>
+    </ul>
     <h3>🌙 La nuit</h3>
     <ul>
       <li>Quand la voix dit « Le village s'endort », ferme les yeux comme tout le monde.</li>
       <li>Quand elle dit « Loups-garous, ouvrez les yeux », ouvre-les <b>sans bruit</b> et reconnais ta meute.</li>
       <li>Concertez-vous <b>en silence, sans toucher l'iPad</b> : pointez du doigt le joueur à dévorer, hochez ou secouez la tête jusqu'à être tous d'accord.</li>
       <li>Refermez les yeux quand la voix vous le demande.</li>
-      <li>Ensuite, tout le monde ouvre les yeux et l'iPad passe de main en main. À ton tour, entre ton NIP et touche <b>la victime choisie par la meute</b>.</li>
+      <li>Ensuite, tout le monde ouvre les yeux et l'iPad passe de main en main. À ton tour, entre ton NIP, touche les mots que tu as placés dans la journée (ou « Aucun »), puis <b>la victime choisie par la meute</b>.</li>
       <li>Si les loups ne choisissent pas tous la même victime, celle qui a reçu le plus de votes est dévorée (tirage au sort en cas d'égalité).</li>
     </ul>
     <h3>☀️ Le jour</h3>
     <ul>
+      <li>Place ton mot farfelu dans la conversation, le plus naturellement possible.</li>
       <li>Fais-toi passer pour un simple villageois : débats, accuse, vote… sans te trahir.</li>
       <li>Ne révèle jamais ton rôle.</li>
     </ul>`,
@@ -125,12 +134,13 @@ const RULES = {
     <ul>
       <li>Quand la voix dit « Le village s'endort », ferme les yeux et garde-les fermés jusqu'à ce qu'elle annonce « Le village se réveille ».</li>
       <li>Pas question de tricher en regardant : les loups-garous se concertent pendant ce temps !</li>
-      <li>Ensuite, tout le monde ouvre les yeux et l'iPad passe de main en main. À ton tour, entre ton NIP et touche le joueur que tu soupçonnes le plus : ce geste <b>brouille les pistes</b>, pour que personne ne devine qui sont les loups. Le matin, l'app annonce le joueur le plus soupçonné par les villageois : un indice précieux pour le débat !</li>
+      <li>Ensuite, tout le monde ouvre les yeux et l'iPad passe de main en main. À ton tour, entre ton NIP, dis si tu as entendu un mot bizarre dans la journée, puis touche le joueur qui l'a dit (ou celui que tu soupçonnes le plus) : ce geste <b>brouille les pistes</b>, pour que personne ne devine qui sont les loups. Le matin, l'app annonce le joueur le plus soupçonné par les villageois : un indice précieux pour le débat !</li>
     </ul>
     <h3>☀️ Le jour</h3>
     <ul>
       <li>Au réveil, tu découvres qui a été dévoré pendant la nuit.</li>
       <li>Débats avec les autres, observe les comportements et accuse les suspects.</li>
+      <li><b>Ouvre grand les oreilles :</b> les loups-garous doivent glisser des mots farfelus dans la conversation pour pouvoir dévorer quelqu'un la nuit. Un mot bizarre ? C'est peut-être un loup !</li>
       <li>Le village vote à main levée pour bannir un joueur. Ta voix est ta seule arme !</li>
     </ul>`
 };
@@ -142,6 +152,14 @@ const GENERAL_RULES = `
     <li>Deux camps s'affrontent : les <b>Villageois</b> et les <b>Loups-Garous</b>, cachés parmi eux.</li>
     <li>Chaque joueur reçoit un rôle au hasard, protégé par un NIP secret de 4 chiffres. Il peut le consulter à tout moment avec le bouton « Mon rôle ».</li>
     <li>Le nombre de loups-garous est choisi automatiquement selon le nombre de joueurs et reste secret : les villageois ne savent pas combien il en reste.</li>
+    <li>La partie commence par un <b>jour</b>, puis jours et nuits s'enchaînent.</li>
+  </ul>
+  <h3>🗣️ Les mots farfelus</h3>
+  <ul>
+    <li>Chaque loup-garou reçoit 3 mots farfelus. Pendant le jour, il doit en placer un dans la conversation sans se faire repérer.</li>
+    <li>Pour dévorer quelqu'un la nuit n°1, chaque loup en vie doit avoir placé au moins 1 mot ; la nuit n°2, 2 mots ; la nuit n°3, 3 mots. Un loup qui a placé ses 3 mots a un free pass pour le reste de la partie.</li>
+    <li>Si un seul loup n'a pas réussi, <b>personne n'est dévoré</b> cette nuit-là.</li>
+    <li>Les loups déclarent eux-mêmes, en secret et sur l'honneur, les mots qu'ils ont placés.</li>
   </ul>
   <h3>🌙 La nuit</h3>
   <ul>
@@ -149,7 +167,7 @@ const GENERAL_RULES = `
     <li>« Le village s'endort » : tout le monde ferme les yeux.</li>
     <li>« Loups-garous, ouvrez les yeux » : seuls les loups ouvrent les yeux, se reconnaissent et choisissent leur victime <b>en silence, en la pointant du doigt</b>, pendant le temps de concertation choisi.</li>
     <li>« Loups-garous, fermez les yeux », puis « Tout le monde ouvre les yeux ».</li>
-    <li>L'iPad passe alors de main en main : chacun entre son NIP. Les loups touchent la victime convenue, les villageois touchent un suspect (ce qui brouille les pistes ; le matin, l'app annonce le joueur le plus soupçonné). Le bouton « Confirmer » reste bloqué quelques secondes pour tout le monde.</li>
+    <li>L'iPad passe alors de main en main : chacun entre son NIP. Les loups indiquent les mots placés dans la journée et touchent la victime convenue ; les villageois disent s'ils ont entendu un mot bizarre et touchent un suspect (ce qui brouille les pistes ; le matin, l'app annonce le joueur le plus soupçonné). Le bouton « Confirmer » reste bloqué quelques secondes pour tout le monde.</li>
     <li>Si les loups n'ont pas tous choisi la même victime, la plus votée est dévorée (tirage au sort en cas d'égalité).</li>
   </ul>
   <h3>☀️ Le jour</h3>
@@ -163,6 +181,19 @@ const GENERAL_RULES = `
     <li>Les <b>Villageois</b> gagnent s'ils éliminent tous les loups-garous.</li>
     <li>Les <b>Loups-Garous</b> gagnent dès qu'ils sont aussi nombreux que les villageois.</li>
   </ul>`;
+
+const WORDS = ['saperlipopette', 'ornithorynque', 'topinambour', 'zigouigoui', 'hurluberlu', 'galimatias', 'scaphandre',
+  'carabistouille', 'tohu-bohu', 'cucurbitacée', 'rhododendron', 'pamplemousse', 'hippopotame', 'croquignolet', 'mirliton',
+  'ventripotent', 'tintamarre', 'coquecigrue', 'billevesée', 'fripouille', 'pétaouchnok', 'cornichon', 'ouistiti',
+  'flibustier', 'cacahuète', 'wapiti', 'trottinette', 'chouquette', 'guimauve', 'raton laveur', 'orignal', 'caribou',
+  'cabane à sucre', 'tire d\'érable', 'pantoufle', 'chamboule-tout', 'patapouf', 'gargouille', 'barbapapa',
+  'zébulon', 'tralala', 'pirouette', 'scoubidou', 'hoquet', 'moustache', 'chocolatine', 'brocoli', 'abracadabra',
+  'kangourou', 'trampoline', 'mille-pattes', 'escargot', 'bigoudi', 'perlimpinpin', 'tarte au sucre', 'grenouille',
+  'tournevis', 'parapluie', 'dinosaure', 'licorne', 'bilboquet', 'pingouin', 'calembour', 'zouave', 'bretelles'];
+const WORDS_PER_WOLF = 3;
+// Pour dévorer la nuit n, chaque loup en vie doit avoir placé au moins n mots (free pass une fois ses 3 mots placés).
+const wordsNeeded = n => Math.min(n, WORDS_PER_WOLF);
+const wolfReady = (w, n) => (w.used || []).length >= wordsNeeded(n);
 
 /* ---------- état ---------- */
 let S = load() || freshState([]);
@@ -277,7 +308,7 @@ function distView() {
     <p>Chaque joueur, à son tour, prend l'iPad, touche son nom, choisit un <b>NIP secret à 4 chiffres</b> et découvre son rôle.</p>
     <p class="mut">Retiens bien ton NIP : il te permettra de revoir ton rôle, et de faire ton choix chaque nuit.</p></div>
   <div class="grid">${S.players.map(p => `<div class="pcard ${p.pin ? 'ok' : ''}" data-a="who" data-v="${p.id}">${esc(p.name)}<small>${p.pin ? '✓ Rôle découvert' : 'Touche pour découvrir'}</small></div>`).join('')}</div>
-  <div style="margin-top:20px"><button class="btn primary block" data-a="startGame" ${left ? 'disabled' : ''}>${left ? `En attente de ${pl(left, 'joueur', 'joueurs')}…` : '🌙 Que la première nuit commence !'}</button></div>`;
+  <div style="margin-top:20px"><button class="btn primary block" data-a="startGame" ${left ? 'disabled' : ''}>${left ? `En attente de ${pl(left, 'joueur', 'joueurs')}…` : '☀️ Que la première journée commence !'}</button></div>`;
 }
 
 /* ---------- accès secret au rôle ---------- */
@@ -311,7 +342,10 @@ function roleCard(p) {
   let pack = '';
   if (p.role === 'loup') {
     const others = wolves().filter(w => w.id !== p.id);
-    pack = `<div class="pack">${others.length ? `🐺 Ta meute : ${others.map(w => w.alive ? `<b>${esc(w.name)}</b>` : `<s>${esc(w.name)}</s> (éliminé)`).join(', ')}` : '🐺 Tu es le seul loup-garou du village.'}</div>`;
+    const used = p.used || [];
+    const words = (p.words || []).map(w => used.includes(w) ? `<s>${esc(w)}</s> ✅` : `<b>${esc(w)}</b>`).join(' · ');
+    pack = `<div class="pack" style="margin-bottom:10px">🗣️ Tes mots farfelus : ${words}<br><small>${used.length >= WORDS_PER_WOLF ? 'Tes 3 mots sont placés : free pass pour le reste de la partie !' : `Mots placés : ${used.length}/${WORDS_PER_WOLF}`}</small></div>`
+      + `<div class="pack">${others.length ? `🐺 Ta meute : ${others.map(w => w.alive ? `<b>${esc(w.name)}</b>` : `<s>${esc(w.name)}</s> (éliminé)`).join(', ')}` : '🐺 Tu es le seul loup-garou du village.'}</div>`;
   }
   return `<div class="role ${R.cls}"><div class="ricon">${R.icon}</div><p class="who">${esc(p.name)}, tu es</p><h2 class="rname">${R.name}</h2>
     ${p.alive ? '' : '<p class="deadnote">💀 Tu as été éliminé(e). Reste silencieux et ne révèle rien !</p>'}
@@ -359,10 +393,22 @@ function nightView() {
   return hdr + actView(p);
 }
 function actView(p) {
-  const isW = p.role === 'loup';
+  const isW = p.role === 'loup', n = S.nightNo;
   const targets = alive().filter(x => x.id !== p.id);
-  const hint = isW ? 'Touche la victime choisie par la meute cette nuit.' : 'Touche le joueur que tu soupçonnes le plus.';
-  return `<div class="card center"><h2>Fais ton choix</h2><p>${hint}</p><p class="err">${V.err || '&nbsp;'}</p></div>
+  const chip = (v, label, on) => `<button class="btn small ${on ? 'primary' : ''}" data-a="ans" data-v="${v}">${label}</button>`;
+  let q, chips;
+  if (isW) {
+    const left = (p.words || []).filter(w => !(p.used || []).includes(w));
+    if (!left.length && V.ans == null) V.ans = [];
+    q = 'Quels mots as-tu réussi à placer aujourd\'hui ?';
+    chips = left.length ? left.map(w => chip(esc(w), esc(w), (V.ans || []).includes(w))).join('') + chip('__none', 'Aucun', V.ans && !V.ans.length)
+      : chip('__pass', '✅ Free pass : tes 3 mots sont placés', true);
+  } else {
+    q = 'As-tu entendu un mot bizarre aujourd\'hui ?';
+    chips = chip('oui', 'Oui', V.ans === 'oui') + chip('non', 'Non', V.ans === 'non');
+  }
+  const hint = isW ? 'Touche la victime choisie par la meute cette nuit.' : 'Qui l\'a dit ? Sinon, touche le joueur que tu soupçonnes le plus.';
+  return `<div class="card center"><h2>Fais ton choix</h2><p>${q}</p><div class="row c">${chips}</div><p>${hint}</p><p class="err">${V.err || '&nbsp;'}</p></div>
     <div class="grid">${targets.map(t => `<div class="pcard ${V.sel === t.id ? 'sel' : ''}" data-a="pick" data-v="${t.id}">${esc(t.name)}</div>`).join('')}</div>
     <div style="margin-top:18px"><button id="cf" class="btn primary block" data-a="nConfirm" disabled>Confirmer</button></div>`;
 }
@@ -370,15 +416,16 @@ function updConfirm() {
   const b = document.getElementById('cf'); if (!b) return;
   const left = Math.ceil((MIN_ACT_MS - (Date.now() - V.actStart)) / 1000);
   if (left > 0) { b.disabled = true; b.textContent = `Confirmer (${left})`; }
-  else { b.disabled = V.sel == null; b.textContent = V.sel == null ? 'Touche un nom' : 'Confirmer et passer l\'iPad'; }
+  else { const ok = V.sel != null && V.ans != null; b.disabled = !ok; b.textContent = ok ? 'Confirmer et passer l\'iPad' : (V.ans == null ? 'Réponds à la question' : 'Touche un nom'); }
 }
 function resolveNight() {
   const N = S.night, tally = {};
   wolves().filter(w => w.alive).forEach(w => { const t = N.votes[w.id]; tally[t] = (tally[t] || 0) + 1; });
   const keys = Object.keys(tally), max = Math.max(...keys.map(k => tally[k]));
   const top = keys.filter(k => tally[k] === max);
-  const victim = +top[rnd(top.length)];
-  P(victim).alive = false;
+  const ready = wolves().filter(w => w.alive).every(w => wolfReady(w, S.nightNo));
+  const victim = ready ? +top[rnd(top.length)] : null;
+  if (victim != null) P(victim).alive = false;
   const st = {};
   Object.values(N.sus || {}).forEach(t => { if (P(t).alive) st[t] = (st[t] || 0) + 1; });
   const sm = Math.max(0, ...Object.values(st));
@@ -397,11 +444,15 @@ function tickCountdown() {
 }
 /* ---------- jour ---------- */
 function morningView() {
-  const v = P(S.lastVictim);
-  if (!V.revealed) return `<div class="phase">☀️ Jour ${S.nightNo}</div><div class="card center"><div style="font-size:70px">🌅</div>
+  const v = S.lastVictim != null ? P(S.lastVictim) : null;
+  if (!V.revealed) return `<div class="phase">☀️ Jour ${S.nightNo + 1}</div><div class="card center"><div style="font-size:70px">🌅</div>
     <h2>Le jour se lève sur le village…</h2><p>Tout le monde se réveille et se rassemble autour de l'iPad.</p>
     <button class="btn primary" data-a="reveal" style="margin-top:10px">Découvrir ce qui s'est passé cette nuit</button></div>`;
-  return `<div class="phase">☀️ Jour ${S.nightNo}</div><div class="card center"><div style="font-size:70px">💀</div>
+  if (!v) return `<div class="phase">☀️ Jour ${S.nightNo + 1}</div><div class="card center"><div style="font-size:70px">😅</div>
+    <h2>Personne n'a été dévoré cette nuit !</h2><p>Les loups-garous n'ont pas tous réussi à placer leur mot farfelu… ils sont restés le ventre vide.</p>
+    ${suspectsHtml()}
+    <div style="margin-top:14px"><button class="btn primary" data-a="toDay">Commencer le débat</button></div></div>`;
+  return `<div class="phase">☀️ Jour ${S.nightNo + 1}</div><div class="card center"><div style="font-size:70px">💀</div>
     <p>Cette nuit, les loups-garous ont dévoré…</p><div class="big">${esc(v.name)}</div>
     <p>qui était <span class="tag ${ROLES[v.role].cls}">${ROLES[v.role].icon} ${ROLES[v.role].name}</span></p>
     <p class="mut">${esc(v.name)} est éliminé(e) : à partir de maintenant, silence !</p>
@@ -418,8 +469,8 @@ function suspectsHtml() {
 const fmt = s => `${Math.floor(Math.abs(s) / 60)}:${String(Math.abs(s) % 60).padStart(2, '0')}`;
 function dayView() {
   const a = alive(), sel = V.sel != null ? P(V.sel) : null;
-  return `<div class="phase">☀️ Jour ${S.nightNo} — Débat et bannissement</div>
-  ${suspectsHtml()}
+  return `<div class="phase">☀️ Jour ${S.nightNo + 1} — Débat et bannissement</div>
+  ${S.nightNo ? suspectsHtml() : `<div class="card center"><h2 style="margin-top:0">🌞 Premier jour</h2><p style="margin:0">Pas encore de victime. Loups-garous, c'est le moment de placer votre premier mot farfelu dans la conversation… Villageois, ouvrez grand les oreilles !</p></div>`}
   <div class="card center"><p class="mut" style="margin-top:0">Un doute sur ton rôle ? Consulte-le en secret avec ton NIP.</p>
     <button class="btn primary" data-a="myRole">🔒 Consulter mon rôle</button></div>
   <div class="card center"><h2>Minuteur du débat</h2>
@@ -438,7 +489,7 @@ function dayResultView() {
       <p>qui était <span class="tag ${ROLES[e.role].cls}">${ROLES[e.role].icon} ${ROLES[e.role].name}</span></p>
       <p class="mut">${e.role === 'loup' ? 'Bien joué, village !' : 'Oups… un innocent de moins.'}</p>`
     : `<div style="font-size:70px">🤷</div><h2>Le village n'a banni personne aujourd'hui.</h2>`;
-  return `<div class="phase">☀️ Jour ${S.nightNo}</div><div class="card center">${body}
+  return `<div class="phase">☀️ Jour ${S.nightNo + 1}</div><div class="card center">${body}
     <div style="margin-top:14px">${S.winner ? '<button class="btn primary" data-a="toEnd">Voir le résultat</button>' : '<button class="btn primary" data-a="startNight">🌙 La nuit tombe…</button>'}</div></div>`;
 }
 function endView() {
@@ -481,7 +532,9 @@ const A = {
   rm: i => { S.names.splice(+i, 1); save(); render(); },
   deal: () => {
     const wolfIdx = new Set(shuffle(S.names.map((_, i) => i)).slice(0, wolfCount(S.names.length)));
+    const pool = shuffle(WORDS.slice());
     S.players = S.names.map((name, i) => ({ id: i, name, role: wolfIdx.has(i) ? 'loup' : 'villageois', pin: null, alive: true }));
+    S.players.filter(p => p.role === 'loup').forEach(p => { p.words = pool.splice(0, WORDS_PER_WOLF); p.used = []; });
     S.phase = 'distribution'; S.nightNo = 0; S.winner = null; save(); V = {}; render();
   },
   who: id => { V.sec = { id: +id, step: 'confirm' }; render(); },
@@ -496,7 +549,7 @@ const A = {
   },
   del: () => { V.buf = V.buf.slice(0, -1); render(); },
   pinCancel: () => V.onCancel(),
-  startGame: () => startNight(),
+  startGame: () => { S.lastSuspects = []; A.toDay(); },
   startNight: () => startNight(),
   nDur: x => { S.consultS = +x; save(); render(); },
   nSleep: () => {
@@ -533,12 +586,21 @@ const A = {
     if (V.sel == null || Date.now() - V.actStart < MIN_ACT_MS) return;
     const N = S.night, p = P(N.order[N.idx]);
     if (p.role === 'loup' && P(V.sel).role === 'loup') { V.err = 'Ce joueur fait partie de ta meute. Choisis un villageois.'; V.sel = null; render(); return; }
-    if (p.role === 'loup') N.votes[p.id] = V.sel; else (N.sus = N.sus || {})[p.id] = V.sel;
+    if (V.ans == null) return;
+    if (p.role === 'loup') { N.votes[p.id] = V.sel; p.used = (p.used || []).concat(V.ans.filter(w => p.words.includes(w) && !(p.used || []).includes(w))); } else (N.sus = N.sus || {})[p.id] = V.sel;
     N.idx++; V = { nstep: 'pass' };
     if (N.idx >= N.order.length) resolveNight();
     save(); render();
   },
   pick: id => { V.sel = +id; render(); },
+  ans: v => {
+    if (S.phase !== 'night') return;
+    const p = P(S.night.order[S.night.idx]);
+    if (p.role !== 'loup') V.ans = v;
+    else if (v === '__none' || v === '__pass') V.ans = [];
+    else { const a = Array.isArray(V.ans) ? V.ans.slice() : []; const k = a.indexOf(v); if (k >= 0) a.splice(k, 1); else a.push(v); V.ans = a.length ? a : null; }
+    render();
+  },
   reveal: () => { V.revealed = true; render(); },
   toEnd: () => { stopTimer(); S.phase = 'end'; save(); V = {}; render(); },
   toDay: () => { S.phase = 'day'; save(); V = {}; stopTimer(); T.rem = 180; render(); },
