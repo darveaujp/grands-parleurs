@@ -132,6 +132,7 @@ const RULES = {
     <h3>🗣️ Tes mots farfelus</h3>
     <ul>
       <li>Tu as reçu <b>3 mots farfelus</b> (affichés en haut de ta carte). Pendant le placotage, tu dois réussir à en <b>placer un dans la conversation</b>, l'air de rien, sans te faire repérer.</li>
+      <li>Tu n'aimes pas tes mots ? Sur ta carte, tu peux les <b>changer jusqu'à 3 fois</b> par partie (seuls les mots pas encore placés sont remplacés).</li>
       <li>Pour faire taire quelqu'un la 1<sup>re</sup> panne de courant, <b>chaque Grand Parleur</b> doit avoir placé au moins 1 mot ; la 2<sup>e</sup> panne, 2 mots ; la 3<sup>e</sup> panne, 3 mots.</li>
       <li>Si <b>un seul Grand Parleur</b> n'a pas placé son mot, <b>personne n'est réduit au silence</b> pendant cette panne-là !</li>
       <li>Un Grand Parleur qui a placé ses 3 mots a un <b>free pass</b> pour le reste de la partie.</li>
@@ -424,6 +425,16 @@ function secPin(b) {
   }
   render();
 }
+const MAX_SWAPS = 3;
+function swapWords(p) {
+  const used = p.used || [], old = (p.words || []).filter(w => !used.includes(w));
+  p.oldWords = (p.oldWords || []).concat(old);
+  const taken = S.players.flatMap(x => (x.words || []).concat(x.oldWords || []));
+  const fresh = shuffle(WORDS.filter(w => !taken.includes(w))).slice(0, old.length);
+  if (fresh.length < old.length) return;
+  p.words = used.concat(fresh); p.swaps = (p.swaps || 0) + 1;
+  if (old.includes(S.foWord)) S.foWord = fresh[rnd(fresh.length)];
+}
 function roleCard(p) {
   const R = ROLES[p.role];
   let pack = '';
@@ -431,7 +442,7 @@ function roleCard(p) {
     const others = wolves().filter(w => w.id !== p.id);
     const used = p.used || [];
     const words = (p.words || []).map(w => used.includes(w) ? `<s>${esc(w)}</s> ✅` : `<b>${esc(w)}</b>`).join(' · ');
-    pack = `<div class="pack" style="margin-bottom:10px">🗣️ Tes mots farfelus : ${words}<br><small>${used.length >= WORDS_PER_WOLF ? 'Tes 3 mots sont placés : free pass pour le reste de la partie !' : `Mots placés : ${used.length}/${WORDS_PER_WOLF}`}</small></div>`
+    pack = `<div class="pack" style="margin-bottom:10px">🗣️ Tes mots farfelus : ${words}<br><small>${used.length >= WORDS_PER_WOLF ? 'Tes 3 mots sont placés : free pass pour le reste de la partie !' : `Mots placés : ${used.length}/${WORDS_PER_WOLF}`}</small>${V.sec && used.length < WORDS_PER_WOLF && (p.swaps || 0) < MAX_SWAPS ? `<div style="margin-top:10px"><button class="btn small" data-a="swapWords">🔄 Changer mes mots (${MAX_SWAPS - (p.swaps || 0)} restant${MAX_SWAPS - (p.swaps || 0) > 1 ? 's' : ''})</button></div>` : ''}</div>`
       + `<div class="pack">${others.length ? `🗣️ Ta clique : ${others.map(w => w.alive ? `<b>${esc(w.name)}</b>` : `<s>${esc(w.name)}</s> (éliminé)`).join(', ')}` : '🗣️ Tu es le seul Grand Parleur du party.'}</div>`;
   }
   if (p.recruited) pack = `<div class="pack" style="margin-bottom:10px">🤝 Tu as accepté l'ultimatum : tu es maintenant un Grand Parleur ! Tes mots sont exigés à partir de la panne qui suit ton recrutement.</div>` + pack;
@@ -699,6 +710,11 @@ const A = {
   myRole: () => { V.sec = { step: 'list' }; render(); },
   secPick: id => { V.sec = { id: +id, step: 'enter' }; startPin(secPin, A.secClose); render(); },
   secGo: () => { const p = P(V.sec.id); V.sec.step = p.pin ? 'enter' : 'create'; startPin(secPin, A.secClose); render(); },
+  swapWords: () => {
+    const p = P(V.sec.id), left = MAX_SWAPS - (p.swaps || 0) - 1;
+    if (p.role !== 'loup' || left < 0) return;
+    ask(`Remplacer tes mots pas encore placés par de nouveaux mots ? ${left ? `Il te restera ${left} changement${left > 1 ? 's' : ''}.` : "C'est ton dernier changement."}`, '🔄 Changer', () => { swapWords(p); save(); render(); });
+  },
   secClose: () => { V.sec = null; V.buf = ''; render(); },
   dig: d => {
     if (V.buf.length >= 4) return;
