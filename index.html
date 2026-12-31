@@ -107,6 +107,7 @@ body.night .progress i{border-color:var(--txt)}
 #app.enter>*:nth-child(3){animation-delay:.04s}#app.enter>*:nth-child(4){animation-delay:.08s}#app.enter>*:nth-child(n+5){animation-delay:.12s}
 @keyframes fade{from{transform:translateY(10px);opacity:0}to{transform:none;opacity:1}}
 @keyframes deal{from{transform:translateY(30px) rotate(-4deg) scale(.95);opacity:0}to{transform:none;opacity:1}}
+@media (max-width:600px){#app{padding:16px 12px 40px}header{margin-bottom:16px}header h1{font-size:25px}header h1 .logo{width:40px;height:40px;font-size:21px}.btn.small{font-size:14px;padding:6px 10px;min-height:40px}.card{padding:18px 16px;border-radius:18px;box-shadow:4px 4px 0 var(--ink)}h2{font-size:23px}p{font-size:17px}.grid{grid-template-columns:repeat(2,1fr);gap:10px}.pcard{min-height:84px;font-size:17px;padding:12px 8px}.pcard .av{width:40px;height:40px;font-size:19px}.big{font-size:40px}.timer{font-size:76px}.role{padding:24px 18px 22px}.role .rname{font-size:36px}.role .ricon{width:90px;height:90px;font-size:48px}.key{height:68px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
 </head>
@@ -117,7 +118,7 @@ const KEY = 'loups-garous-v1';
 const CLOSE_EYES_MS = 7000;  // temps laissé au village pour fermer les yeux
 const WOLF_SLEEP_MS = 6000;  // temps laissé aux Grands Parleurs pour refermer les yeux
 const TURN_MS = 20000;       // durée identique du tour de chaque joueur pendant la panne
-const MIN_ACT_MS = 5000;     // temps minimal à l'écran pendant le tour de l'iPad (pour tout le monde)
+const MIN_ACT_MS = 5000;     // temps minimal à l'écran pendant le tour de l'appareil (pour tout le monde)
 
 const ROLES = {
   loup: { name: 'Grand Parleur', icon: '🗣️', cls: 'loup' },
@@ -134,7 +135,7 @@ const RULES = {
       <li>Pour faire taire quelqu'un la 1<sup>re</sup> panne de courant, <b>chaque Grand Parleur</b> doit avoir placé au moins 1 mot ; la 2<sup>e</sup> panne, 2 mots ; la 3<sup>e</sup> panne, 3 mots.</li>
       <li>Si <b>un seul Grand Parleur</b> n'a pas placé son mot, <b>personne n'est réduit au silence</b> pendant cette panne-là !</li>
       <li>Un Grand Parleur qui a placé ses 3 mots a un <b>free pass</b> pour le reste de la partie.</li>
-      <li>Pendant la panne, sur l'iPad, tu indiques honnêtement les mots que tu as placés.</li>
+      <li>Pendant la panne, sur l'appareil, tu indiques honnêtement les mots que tu as placés.</li>
       <li>Pendant le tour de table, tu vois les votes déjà faits par ta clique. En cas de désaccord, le joueur le plus visé est réduit au silence (au hasard en cas d'égalité).</li>
     </ul>
     <h3>🤝 Le recrutement</h3>
@@ -148,9 +149,9 @@ const RULES = {
     <ul>
       <li>Quand la voix dit « Panne de courant au party ! », ferme les yeux comme tout le monde.</li>
       <li>Quand elle dit « Grands Parleurs, ouvrez les yeux », ouvre-les <b>sans bruit</b> et reconnais ta clique.</li>
-      <li>Concertez-vous <b>en silence, sans toucher l'iPad</b> : pointez du doigt le joueur à faire taire, hochez ou secouez la tête jusqu'à être tous d'accord.</li>
+      <li>Concertez-vous <b>en silence, sans toucher l'appareil</b> : pointez du doigt le joueur à faire taire, hochez ou secouez la tête jusqu'à être tous d'accord.</li>
       <li>Refermez les yeux quand la voix vous le demande.</li>
-      <li>Ensuite, tout le monde ouvre les yeux et l'iPad passe de main en main. À ton tour, entre ton NIP, touche les mots que tu as placés pendant le placotage (ou « Aucun »), puis <b>la victime choisie par la clique</b>.</li>
+      <li>Ensuite, tout le monde ouvre les yeux et l'appareil passe de main en main. À ton tour, entre ton NIP, touche les mots que tu as placés pendant le placotage (ou « Aucun »), puis <b>la victime choisie par la clique</b>.</li>
       <li>Si les Grands Parleurs ne choisissent pas tous la même victime, celle qui a reçu le plus de votes est réduite au silence (tirage au sort en cas d'égalité).</li>
     </ul>
     <h3>💬 Le placotage</h3>
@@ -166,7 +167,7 @@ const RULES = {
     <ul>
       <li>Quand la voix dit « Panne de courant au party ! », ferme les yeux et garde-les fermés jusqu'à ce qu'elle annonce « Le courant revient ».</li>
       <li>Pas question de tricher en regardant : les Grands Parleurs se concertent pendant ce temps !</li>
-      <li>Ensuite, tout le monde ouvre les yeux et l'iPad passe de main en main. À ton tour, entre ton NIP, dis si tu as entendu un mot bizarre pendant le placotage, puis touche le joueur qui l'a dit (ou celui que tu soupçonnes le plus) : ce geste <b>brouille les pistes</b>, pour que personne ne devine qui sont les Grands Parleurs. Le matin, l'app annonce le joueur le plus soupçonné par les Petits Faiseurs : un indice précieux pour le débat !</li>
+      <li>Ensuite, tout le monde ouvre les yeux et l'appareil passe de main en main. À ton tour, entre ton NIP, dis si tu as entendu un mot bizarre pendant le placotage, puis touche le joueur qui l'a dit (ou celui que tu soupçonnes le plus) : ce geste <b>brouille les pistes</b>, pour que personne ne devine qui sont les Grands Parleurs. Le matin, l'app annonce le joueur le plus soupçonné par les Petits Faiseurs : un indice précieux pour le débat !</li>
     </ul>
     <h3>💬 Le placotage</h3>
     <ul>
@@ -195,11 +196,11 @@ const GENERAL_RULES = `
   </ul>
   <h3>🔌 La panne de courant</h3>
   <ul>
-    <li>Une voix guide la panne de courant (bouton « Voix » pour la couper ; les consignes restent aussi à l'écran). Personne ne touche l'iPad tant que les yeux sont fermés.</li>
+    <li>Une voix guide la panne de courant (bouton « Voix » pour la couper ; les consignes restent aussi à l'écran). Personne ne touche l'appareil tant que les yeux sont fermés.</li>
     <li>« Panne de courant au party ! » : tout le monde ferme les yeux.</li>
     <li>« Grands Parleurs, ouvrez les yeux » : seuls les Grands Parleurs ouvrent les yeux, se reconnaissent et choisissent leur victime <b>en silence, en la pointant du doigt</b>, pendant le temps de concertation choisi.</li>
     <li>« Grands Parleurs, fermez les yeux », puis « Le courant revient ! Tout le monde ouvre les yeux ».</li>
-    <li>L'iPad passe alors de main en main : chacun entre son NIP. Chaque tour dure le même temps (20 secondes) pour tout le monde, pour ne rien trahir. Les Grands Parleurs indiquent les mots placés pendant le placotage et touchent la victime convenue ; les Petits Faiseurs disent s'ils ont entendu un mot bizarre et touchent un suspect (ce qui brouille les pistes ; le matin, l'app annonce le joueur le plus soupçonné). Le bouton « Confirmer » reste bloqué quelques secondes pour tout le monde.</li>
+    <li>L'appareil passe alors de main en main : chacun entre son NIP. Chaque tour dure le même temps (20 secondes) pour tout le monde, pour ne rien trahir. Les Grands Parleurs indiquent les mots placés pendant le placotage et touchent la victime convenue ; les Petits Faiseurs disent s'ils ont entendu un mot bizarre et touchent un suspect (ce qui brouille les pistes ; le matin, l'app annonce le joueur le plus soupçonné). Le bouton « Confirmer » reste bloqué quelques secondes pour tout le monde.</li>
     <li>Si les Grands Parleurs n'ont pas tous choisi la même victime, la plus votée est réduite au silence (tirage au sort en cas d'égalité).</li>
   </ul>
   <h3>💬 Le placotage</h3>
@@ -319,8 +320,8 @@ function render() {
   if (V.modal) h += `<div class="modal"><div class="card center"><p>${V.modal.text}</p>
     <div class="row c" style="margin-top:16px"><button class="btn" data-a="modalNo">Annuler</button><button class="btn ${V.modal.danger ? 'danger' : 'primary'}" data-a="modalYes">${V.modal.ok}</button></div></div></div>`;
   $app.innerHTML = h;
-  const key = [S.phase, V.rules, V.sec && V.sec.step, V.nstep, S.night && S.night.idx, V.revealed, V.done, V.ult, S.revenge].join('|');
-  if (key !== lastKey) { lastKey = key; $app.classList.remove('enter'); void $app.offsetWidth; $app.classList.add('enter'); }
+  const key = [S.phase, V.rules, V.sec && (['create', 'confirm', 'enter'].includes(V.sec.step) ? 'pin' : V.sec.step), V.nstep === 'pin' ? 'pass' : V.nstep, S.night && S.night.idx, V.revealed, V.done, V.ult, S.revenge].join('|');
+  if (key !== lastKey) { lastKey = key; $app.classList.remove('enter'); void $app.offsetWidth; $app.classList.add('enter'); } else $app.classList.remove('enter');
   afterRender();
 }
 
@@ -391,7 +392,7 @@ function addName() {
 function distView() {
   const left = S.players.filter(p => !p.pin).length;
   return `<div class="card center"><h2>Découverte des rôles</h2>
-    <p>Chaque joueur, à son tour, prend l'iPad, touche son nom, choisit un <b>NIP secret à 4 chiffres</b> et découvre son rôle.</p>
+    <p>Chaque joueur, à son tour, prend l'appareil, touche son nom, choisit un <b>NIP secret à 4 chiffres</b> et découvre son rôle.</p>
     <p class="mut">Retiens bien ton NIP : il te permettra de revoir ton rôle, et de faire ton choix à chaque panne de courant.</p></div>
   <div class="grid">${S.players.map(p => `<div class="pcard ${p.pin ? 'ok' : ''}" data-a="who" data-v="${p.id}">${esc(p.name)}<small>${p.pin ? '✓ Rôle découvert' : 'Touche pour découvrir'}</small></div>`).join('')}</div>
   <div style="margin-top:20px"><button class="btn primary block" data-a="startGame" ${left ? 'disabled' : ''}>${left ? `En attente de ${pl(left, 'joueur', 'joueurs')}…` : '💬 Que le placotage commence !'}</button></div>`;
@@ -404,7 +405,7 @@ function secView() {
     <div class="grid">${S.players.map(p => `<div class="pcard ${p.alive ? '' : 'dead'}" data-a="secPick" data-v="${p.id}">${esc(p.name)}${p.alive ? '' : '<small>éliminé(e)</small>'}</div>`).join('')}</div>
     <div style="margin-top:16px"><button class="btn block" data-a="secClose">Retour</button></div>`;
   const p = P(s.id);
-  if (s.step === 'confirm') return `<div class="card center"><p class="mut">Passe l'iPad à</p><div class="big">${esc(p.name)}</div>
+  if (s.step === 'confirm') return `<div class="card center"><p class="mut">Passe l'appareil à</p><div class="big">${esc(p.name)}</div>
     <p>Assure-toi que personne d'autre ne regarde l'écran.</p>
     <div class="row c" style="margin-top:16px"><button class="btn" data-a="secClose">Annuler</button><button class="btn primary" data-a="secGo">C'est moi, ${esc(p.name)}</button></div></div>`;
   if (s.step === 'create') return pinPad(`${esc(p.name)}, choisis ton NIP`, 'Choisis 4 chiffres dont tu te souviendras. Ils protégeront ton rôle pendant toute la partie.');
@@ -462,13 +463,13 @@ function nightView() {
   const ct = `<div class="timer" id="ct"></div>`;
   const cs = S.consultS || 45;
   if (step === 'intro') return hdr + `<div class="card center"><div class="emo">🔌</div><h2>Le party va bientôt manquer de courant…</h2>
-    <p>Une fois le bouton touché, <b>plus personne ne touche l'iPad</b> : la voix guide toute la panne.</p>
+    <p>Une fois le bouton touché, <b>plus personne ne touche l'appareil</b> : la voix guide toute la panne.</p>
     <p class="mut">Temps de concertation des Grands Parleurs :</p>
     <div class="row c">${[30, 45, 60, 90].map(x => `<button class="btn small ${x === cs ? 'primary' : ''}" data-a="nDur" data-v="${x}">${x} s</button>`).join('')}</div>
     <button class="btn primary" data-a="nSleep" style="margin-top:20px">🔌 Panne de courant !</button></div>`;
   if (step === 'sleep') return hdr + `<div class="card center"><div class="emo">😴</div><h2>Panne de courant au party !</h2><p>Tout le monde ferme les yeux.</p>${ct}</div>`;
   if (step === 'consult') return hdr + `<div class="card center"><div class="emo">🗣️</div><h2 style="font-size:30px">Grands Parleurs, ouvrez les yeux</h2>
-    <p>Reconnaissez-vous et choisissez votre victime <b>en silence, en la pointant du doigt</b>.</p><p class="mut">Ne touchez pas l'iPad.</p>${ct}</div>`;
+    <p>Reconnaissez-vous et choisissez votre victime <b>en silence, en la pointant du doigt</b>.</p><p class="mut">Ne touchez pas l'appareil.</p>${ct}</div>`;
   if (step === 'wolfSleep') return hdr + `<div class="card center"><div class="emo">😴</div><h2>Grands Parleurs, fermez les yeux…</h2>${ct}</div>`;
   const p = P(N.order[N.idx]);
   if (step === 'pass') {
@@ -477,8 +478,8 @@ function nightView() {
       startPin(b => { if (b === p.pin) { V.nstep = 'act'; V.sel = null; V.actStart = Date.now(); V.err = ''; } else V.err = 'NIP incorrect.'; render(); }, () => { });
     }
     const prog = `<div class="progress">${N.order.map((_, i) => `<i class="${i < N.idx ? 'on' : ''}"></i>`).join('')}</div>`;
-    return hdr + (N.idx === 0 ? '<p class="center">Tout le monde ouvre les yeux. L\'iPad passe maintenant de main en main.</p>' : '') + prog
-      + pinPad(`Passe l'iPad à <span style="color:var(--acc)">${esc(p.name)}</span>`, `${esc(p.name)}, entre ton NIP à l'abri des regards.`).replace('<button class="key fn" data-a="pinCancel">Annuler</button>', '<span></span>');
+    return hdr + (N.idx === 0 ? '<p class="center">Tout le monde ouvre les yeux. L\'appareil passe maintenant de main en main.</p>' : '') + prog
+      + pinPad(`Passe l'appareil à <span style="color:var(--acc)">${esc(p.name)}</span>`, `${esc(p.name)}, entre ton NIP à l'abri des regards.`).replace('<button class="key fn" data-a="pinCancel">Annuler</button>', '<span></span>');
   }
   return hdr + actView(p);
 }
@@ -493,8 +494,8 @@ function actView(p) {
   if (V.done) { const t = V.peek != null ? P(V.peek) : null;
     return `<div class="card center"><h2>Fin de ton tour</h2>
       ${t ? `<p>🔍 Ce que tu as découvert :</p><div class="big">${esc(t.name)}</div><p>est ${tagOf(t)}</p>` : '<div class="emo">✅</div><p>Ton choix est enregistré.</p>'}
-      <p class="mut">Garde l'iPad jusqu'à la fin du décompte : chaque tour dure le même temps pour tout le monde.</p>
-      <button id="nx" class="btn primary block" data-a="peekDone" style="margin-top:14px" disabled>🙈 Cacher et passer l'iPad</button></div>`; }
+      <p class="mut">Garde l'appareil jusqu'à la fin du décompte : chaque tour dure le même temps pour tout le monde.</p>
+      <button id="nx" class="btn primary block" data-a="peekDone" style="margin-top:14px" disabled>🙈 Cacher et passer l'appareil</button></div>`; }
   const R0 = S.recruit;
   if (R0 && R0.target === p.id && R0.night < S.nightNo && !R0.answered)
     return `<div class="card center"><div class="emo">📩</div><h2>Ultimatum !</h2>
@@ -546,11 +547,11 @@ function actView(p) {
 const turnLeft = () => Math.max(V.actStart + TURN_MS, V.doneAt + 3000) - Date.now();
 function updConfirm() {
   const nx = document.getElementById('nx');
-  if (nx) { const l = Math.ceil(turnLeft() / 1000); nx.disabled = l > 0; nx.textContent = l > 0 ? `🙈 Cacher et passer l'iPad (${l})` : '🙈 Cacher et passer l\'iPad'; return; }
+  if (nx) { const l = Math.ceil(turnLeft() / 1000); nx.disabled = l > 0; nx.textContent = l > 0 ? `🙈 Cacher et passer l'appareil (${l})` : '🙈 Cacher et passer l\'appareil'; return; }
   const b = document.getElementById('cf'); if (!b) return;
   const left = Math.ceil((MIN_ACT_MS - (Date.now() - V.actStart)) / 1000);
   if (left > 0) { b.disabled = true; b.textContent = `Confirmer (${left})`; }
-  else { const ok = V.sel != null && V.ans != null; b.disabled = !ok; b.textContent = ok ? 'Confirmer et passer l\'iPad' : (V.ans == null ? 'Réponds à la question' : 'Touche un nom'); }
+  else { const ok = V.sel != null && V.ans != null; b.disabled = !ok; b.textContent = ok ? 'Confirmer et passer l\'appareil' : (V.ans == null ? 'Réponds à la question' : 'Touche un nom'); }
 }
 function resolveNight() {
   const N = S.night, tally = {};
@@ -585,7 +586,7 @@ function tickCountdown() {
 function morningView() {
   const v = S.lastVictim != null ? P(S.lastVictim) : null;
   if (!V.revealed) return `<div class="phase">Placotage n°${S.nightNo + 1}</div><div class="card center"><div class="emo">💡</div>
-    <h2>Le courant revient !</h2><p>Tout le monde se réveille et se rassemble autour de l'iPad.</p>
+    <h2>Le courant revient !</h2><p>Tout le monde se réveille et se rassemble autour de l'appareil.</p>
     <button class="btn primary" data-a="reveal" style="margin-top:10px">Découvrir ce qui s'est passé pendant la panne</button></div>`;
   if (!v) return `<div class="phase">Placotage n°${S.nightNo + 1}</div><div class="card center"><div class="emo">😅</div>
     <h2>Personne n'a été réduit au silence pendant la panne !</h2><p>Pourquoi ? Mystère… 🤫</p>
@@ -723,7 +724,7 @@ const A = {
         countdown(WOLF_SLEEP_MS, () => {
           S.night.stage = 'pass'; save();
           V = { nstep: 'pass' };
-          speak('Le courant revient ! Tout le monde ouvre les yeux. L\'iPad va maintenant passer de main en main.');
+          speak('Le courant revient ! Tout le monde ouvre les yeux. L\'appareil va maintenant passer de main en main.');
           render();
         });
         render();
