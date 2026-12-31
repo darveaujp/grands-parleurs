@@ -152,7 +152,7 @@ const RULES = {
       <li>Quand elle dit « Grands Parleurs, ouvrez les yeux », ouvre-les <b>sans bruit</b> et reconnais ta clique.</li>
       <li>Concertez-vous <b>en silence, sans toucher l'appareil</b> : pointez du doigt le joueur à faire taire, hochez ou secouez la tête jusqu'à être tous d'accord.</li>
       <li>Refermez les yeux quand la voix vous le demande.</li>
-      <li>Ensuite, tout le monde ouvre les yeux et l'appareil passe de main en main. À ton tour, entre ton NIP, touche les mots que tu as placés pendant le placotage (ou « Aucun »), puis <b>la victime choisie par la clique</b>.</li>
+      <li>Ensuite, tout le monde ouvre les yeux et chacun va à l'appareil quand il veut, dans n'importe quel ordre. À ton tour, touche ton nom, entre ton NIP, touche les mots que tu as placés pendant le placotage (ou « Aucun »), puis <b>la victime choisie par la clique</b>.</li>
       <li>Si les Grands Parleurs ne choisissent pas tous la même victime, celle qui a reçu le plus de votes est réduite au silence (tirage au sort en cas d'égalité).</li>
     </ul>
     <h3>💬 Le placotage</h3>
@@ -168,7 +168,7 @@ const RULES = {
     <ul>
       <li>Quand la voix dit « Panne de courant au party ! », ferme les yeux et garde-les fermés jusqu'à ce qu'elle annonce « Le courant revient ».</li>
       <li>Pas question de tricher en regardant : les Grands Parleurs se concertent pendant ce temps !</li>
-      <li>Ensuite, tout le monde ouvre les yeux et l'appareil passe de main en main. À ton tour, entre ton NIP, dis si tu as entendu un mot bizarre pendant le placotage, puis touche le joueur qui l'a dit (ou celui que tu soupçonnes le plus) : ce geste <b>brouille les pistes</b>, pour que personne ne devine qui sont les Grands Parleurs. Le matin, l'app annonce le joueur le plus soupçonné par les Petits Faiseurs : un indice précieux pour le débat !</li>
+      <li>Ensuite, tout le monde ouvre les yeux et chacun va à l'appareil quand il veut, dans n'importe quel ordre. À ton tour, touche ton nom, entre ton NIP, dis si tu as entendu un mot bizarre pendant le placotage, puis touche le joueur qui l'a dit (ou celui que tu soupçonnes le plus) : ce geste <b>brouille les pistes</b>, pour que personne ne devine qui sont les Grands Parleurs. Le matin, l'app annonce le joueur le plus soupçonné par les Petits Faiseurs : un indice précieux pour le débat !</li>
     </ul>
     <h3>💬 Le placotage</h3>
     <ul>
@@ -201,7 +201,7 @@ const GENERAL_RULES = `
     <li>« Panne de courant au party ! » : tout le monde ferme les yeux.</li>
     <li>« Grands Parleurs, ouvrez les yeux » : seuls les Grands Parleurs ouvrent les yeux, se reconnaissent et choisissent leur victime <b>en silence, en la pointant du doigt</b>, pendant le temps de concertation choisi.</li>
     <li>« Grands Parleurs, fermez les yeux », puis « Le courant revient ! Tout le monde ouvre les yeux ».</li>
-    <li>L'appareil passe alors de main en main : chacun entre son NIP. Chaque tour dure le même temps (20 secondes) pour tout le monde, pour ne rien trahir. Les Grands Parleurs indiquent les mots placés pendant le placotage et touchent la victime convenue ; les Petits Faiseurs disent s'ils ont entendu un mot bizarre et touchent un suspect (ce qui brouille les pistes ; le matin, l'app annonce le joueur le plus soupçonné). Le bouton « Confirmer » reste bloqué quelques secondes pour tout le monde.</li>
+    <li>Chacun va ensuite à l'appareil quand il veut, dans n'importe quel ordre (l'appareil peut rester dans une autre pièce) : il touche son nom et entre son NIP. La panne se termine quand tout le monde est passé. Chaque tour dure le même temps (20 secondes) pour tout le monde, pour ne rien trahir. Les Grands Parleurs indiquent les mots placés pendant le placotage et touchent la victime convenue ; les Petits Faiseurs disent s'ils ont entendu un mot bizarre et touchent un suspect (ce qui brouille les pistes ; le matin, l'app annonce le joueur le plus soupçonné). Le bouton « Confirmer » reste bloqué quelques secondes pour tout le monde.</li>
     <li>Si les Grands Parleurs n'ont pas tous choisi la même victime, la plus votée est réduite au silence (tirage au sort en cas d'égalité).</li>
   </ul>
   <h3>💬 Le placotage</h3>
@@ -321,7 +321,7 @@ function render() {
   if (V.modal) h += `<div class="modal"><div class="card center"><p>${V.modal.text}</p>
     <div class="row c" style="margin-top:16px"><button class="btn" data-a="modalNo">Annuler</button><button class="btn ${V.modal.danger ? 'danger' : 'primary'}" data-a="modalYes">${V.modal.ok}</button></div></div></div>`;
   $app.innerHTML = h;
-  const key = [S.phase, V.rules, V.sec && (['create', 'confirm', 'enter'].includes(V.sec.step) ? 'pin' : V.sec.step), V.nstep === 'pin' ? 'pass' : V.nstep, S.night && S.night.idx, V.revealed, V.done, V.ult, S.revenge].join('|');
+  const key = [S.phase, V.rules, V.sec && (['create', 'confirm', 'enter'].includes(V.sec.step) ? 'pin' : V.sec.step), V.nstep === 'pin' ? 'pass' : V.nstep, S.night && S.night.cur, V.revealed, V.done, V.ult, S.revenge].join('|');
   if (key !== lastKey) { lastKey = key; $app.classList.remove('enter'); void $app.offsetWidth; $app.classList.add('enter'); } else $app.classList.remove('enter');
   afterRender();
 }
@@ -341,7 +341,7 @@ function afterRender() {
   clearInterval(tick); tick = null;
   if (V.until && !V.modal) { tickCountdown(); tick = setInterval(tickCountdown, 250); }
   if (S.phase === 'night' && V.nstep === 'act' && !V.sec && !V.rules && !V.modal) { updConfirm(); tick = setInterval(updConfirm, 250); }
-  document.querySelectorAll('.pcard[data-a=who],.pcard[data-a=secPick],.pcard[data-a=pick]').forEach(el => { const p = P(+el.dataset.v); if (p) { const [bg, fg] = avPair(p.id); el.style.setProperty('--pc', bg); el.style.setProperty('--pt', fg); el.insertAdjacentHTML('afterbegin', avHtml(p.name, p.id)); } });
+  document.querySelectorAll('.pcard[data-a=who],.pcard[data-a=secPick],.pcard[data-a=pick],.pcard[data-a=nWho]').forEach(el => { const p = P(+el.dataset.v); if (p) { const [bg, fg] = avPair(p.id); el.style.setProperty('--pc', bg); el.style.setProperty('--pt', fg); el.insertAdjacentHTML('afterbegin', avHtml(p.name, p.id)); } });
   if (V.focus) { const nm = document.getElementById('nm'); if (nm) nm.focus(); V.focus = false; }
 }
 
@@ -464,12 +464,12 @@ function speak(t) {
 }
 function countdown(ms, onDone) { V.until = Date.now() + ms; V.onDone = onDone; }
 function startNight() {
-  S.nightNo++; S.phase = 'night'; S.night = { stage: 'eyes', idx: 0, order: alive().map(p => p.id), votes: {} };
+  S.nightNo++; S.phase = 'night'; S.night = { stage: 'eyes', cur: null, passed: [], order: alive().map(p => p.id), votes: {} };
   save(); V = { nstep: 'intro' }; stopTimer(); render();
 }
 function nightView() {
   const N = S.night;
-  const step = N.stage === 'pass' ? (V.nstep && ['pass', 'pin', 'act'].includes(V.nstep) ? V.nstep : 'pass') : (V.nstep || 'intro');
+  const step = N.stage === 'pass' ? (N.cur != null && V.nstep && ['pin', 'act'].includes(V.nstep) ? V.nstep : 'pass') : (V.nstep || 'intro');
   const hdr = `<div class="phase">Panne de courant n°${S.nightNo}</div>`;
   const ct = `<div class="timer" id="ct"></div>`;
   const cs = S.consultS || 45;
@@ -482,16 +482,15 @@ function nightView() {
   if (step === 'consult') return hdr + `<div class="card center"><div class="emo">🗣️</div><h2 style="font-size:30px">Grands Parleurs, ouvrez les yeux</h2>
     <p>Reconnaissez-vous et choisissez votre victime <b>en silence, en la pointant du doigt</b>.</p><p class="mut">Ne touchez pas l'appareil.</p>${ct}</div>`;
   if (step === 'wolfSleep') return hdr + `<div class="card center"><div class="emo">😴</div><h2>Grands Parleurs, fermez les yeux…</h2>${ct}</div>`;
-  const p = P(N.order[N.idx]);
   if (step === 'pass') {
-    if (V.pinFor !== N.idx) {
-      V.pinFor = N.idx;
-      startPin(b => { if (b === p.pin) { V.nstep = 'act'; V.sel = null; V.actStart = Date.now(); V.err = ''; } else V.err = 'NIP incorrect.'; render(); }, () => { });
-    }
-    const prog = `<div class="progress">${N.order.map((_, i) => `<i class="${i < N.idx ? 'on' : ''}"></i>`).join('')}</div>`;
-    return hdr + (N.idx === 0 ? '<p class="center">Tout le monde ouvre les yeux. L\'appareil passe maintenant de main en main.</p>' : '') + prog
-      + pinPad(`Passe l'appareil à <span style="color:var(--acc)">${esc(p.name)}</span>`, `${esc(p.name)}, entre ton NIP à l'abri des regards.`).replace('<button class="key fn" data-a="pinCancel">Annuler</button>', '<span></span>');
+    const left = N.order.filter(id => !N.passed.includes(id));
+    return hdr + `<div class="card center"><h2>Qui est devant l'appareil ?</h2>
+      <p>Chacun vient à son tour, dans n'importe quel ordre, puis touche son nom.</p>
+      <p class="mut">${N.passed.length} joueur${N.passed.length > 1 ? 's' : ''} sur ${N.order.length} ${N.passed.length > 1 ? 'sont passés' : 'est passé'}. La panne se termine quand tout le monde est passé.</p></div>
+      <div class="grid">${left.map(id => `<div class="pcard" data-a="nWho" data-v="${id}">${esc(P(id).name)}</div>`).join('')}</div>`;
   }
+  const p = P(N.cur);
+  if (step === 'pin') return hdr + pinPad(esc(p.name), 'Entre ton NIP à l\'abri des regards.');
   return hdr + actView(p);
 }
 function cliqueVotes(p) {
@@ -506,7 +505,7 @@ function actView(p) {
     return `<div class="card center"><h2>Fin de ton tour</h2>
       ${t ? `<p>🔍 Ce que tu as découvert :</p><div class="big">${esc(t.name)}</div><p>est ${tagOf(t)}</p>` : '<div class="emo">✅</div><p>Ton choix est enregistré.</p>'}
       <p class="mut">Garde l'appareil jusqu'à la fin du décompte : chaque tour dure le même temps pour tout le monde.</p>
-      <button id="nx" class="btn primary block" data-a="peekDone" style="margin-top:14px" disabled>🙈 Cacher et passer l'appareil</button></div>`; }
+      <button id="nx" class="btn primary block" data-a="peekDone" style="margin-top:14px" disabled>🙈 Cacher et terminer mon tour</button></div>`; }
   const R0 = S.recruit;
   if (R0 && R0.target === p.id && R0.night < S.nightNo && !R0.answered)
     return `<div class="card center"><div class="emo">📩</div><h2>Ultimatum !</h2>
@@ -558,7 +557,7 @@ function actView(p) {
 const turnLeft = () => Math.max(V.actStart + TURN_MS, V.doneAt + 3000) - Date.now();
 function updConfirm() {
   const nx = document.getElementById('nx');
-  if (nx) { const l = Math.ceil(turnLeft() / 1000); nx.disabled = l > 0; nx.textContent = l > 0 ? `🙈 Cacher et passer l'appareil (${l})` : '🙈 Cacher et passer l\'appareil'; return; }
+  if (nx) { const l = Math.ceil(turnLeft() / 1000); nx.disabled = l > 0; nx.textContent = l > 0 ? `🙈 Cacher et terminer mon tour (${l})` : '🙈 Cacher et passer l\'appareil'; return; }
   const b = document.getElementById('cf'); if (!b) return;
   const left = Math.ceil((MIN_ACT_MS - (Date.now() - V.actStart)) / 1000);
   if (left > 0) { b.disabled = true; b.textContent = `Confirmer (${left})`; }
@@ -740,7 +739,7 @@ const A = {
         countdown(WOLF_SLEEP_MS, () => {
           S.night.stage = 'pass'; save();
           V = { nstep: 'pass' };
-          speak('Le courant revient ! Tout le monde ouvre les yeux. L\'appareil va maintenant passer de main en main.');
+          speak('Le courant revient ! Tout le monde ouvre les yeux. Chacun va maintenant à l\'appareil, à son tour, dans n\'importe quel ordre.');
           render();
         });
         render();
@@ -749,29 +748,30 @@ const A = {
     });
     render();
   },
-  nMe: () => {
-    const p = P(S.night.order[S.night.idx]);
-    V.nstep = 'pin';
-    startPin(b => { if (b === p.pin) { V.nstep = 'act'; V.sel = null; V.actStart = Date.now(); } else V.err = 'NIP incorrect.'; render(); },
-      () => { V.nstep = 'pass'; render(); });
+  nWho: id => {
+    const N = S.night; id = +id;
+    if (N.stage !== 'pass' || N.passed.includes(id) || !N.order.includes(id)) return;
+    N.cur = id; V = { nstep: 'pin' };
+    startPin(b => { if (b === P(id).pin) { V.nstep = 'act'; V.sel = null; V.actStart = Date.now(); V.err = ''; } else V.err = 'NIP incorrect.'; render(); },
+      () => { N.cur = null; V = { nstep: 'pass' }; render(); });
     render();
   },
   nConfirm: () => {
     if (V.done || V.sel == null || Date.now() - V.actStart < MIN_ACT_MS) return;
-    const N = S.night, p = P(N.order[N.idx]);
+    const N = S.night, p = P(N.cur);
     if (p.role === 'loup' && P(V.sel).role === 'loup') { V.err = 'Ce joueur fait partie de ta clique. Choisis un Petit Faiseur.'; V.sel = null; render(); return; }
     if (V.ans == null) return;
     if (p.role === 'loup') { if (V.mode === 'recruit' && canRecruit(p)) { S.recruit = { by: p.id, target: V.sel, night: S.nightNo }; S.recruitUsed = true; } else if (!(p.recruited && p.joined === S.nightNo)) N.votes[p.id] = V.sel; p.used = (p.used || []).concat(V.ans.filter(w => p.words.includes(w) && !(p.used || []).includes(w))); }
     else if (p.role === 'grandmere') N.protect = V.sel;
     else if (p.role === 'matante') { p.seen = (p.seen || []).concat(V.sel); V.peek = V.sel; }
     else (N.sus = N.sus || {})[p.id] = V.sel;
-    N.doneIdx = N.idx; V.done = true; V.doneAt = Date.now(); save(); render();
+    if (!N.passed.includes(p.id)) N.passed.push(p.id); V.done = true; V.doneAt = Date.now(); save(); render();
   },
   peekDone: () => {
     if (!V.done || turnLeft() > 0) return;
     const N = S.night;
-    N.idx++; V = { nstep: 'pass' };
-    if (N.idx >= N.order.length) resolveNight();
+    N.cur = null; V = { nstep: 'pass' };
+    if (N.passed.length >= N.order.length) resolveNight();
     save(); render();
   },
   pick: id => { V.sel = +id; render(); },
@@ -781,7 +781,7 @@ const A = {
   },
   mode: v => { V.mode = v; V.sel = null; render(); },
   ult: v => {
-    const p = P(S.night.order[S.night.idx]), R = S.recruit;
+    const p = P(S.night.cur), R = S.recruit;
     if (!R || R.target !== p.id || R.answered) return;
     R.answered = v;
     if (v === 'oui') {
@@ -794,7 +794,7 @@ const A = {
   opt: k => { S.opts[k] = !S.opts[k]; save(); render(); },
   ans: v => {
     if (S.phase !== 'night') return;
-    const p = P(S.night.order[S.night.idx]);
+    const p = P(S.night.cur);
     if (p.role !== 'loup') V.ans = v;
     else if (v === '__none' || v === '__pass') V.ans = [];
     else { const a = Array.isArray(V.ans) ? V.ans.slice() : []; const k = a.indexOf(v); if (k >= 0) a.splice(k, 1); else a.push(v); V.ans = a.length ? a : null; }
@@ -831,10 +831,11 @@ document.addEventListener('click', e => {
 });
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'nm') { e.preventDefault(); addName(); } });
 
-// Reprise après un rafraîchissement : un tour déjà confirmé passe au joueur suivant
-if (S.phase === 'night' && S.night && S.night.stage === 'pass' && S.night.doneIdx === S.night.idx) {
-  S.night.idx++;
-  if (S.night.idx >= S.night.order.length) resolveNight();
+// Reprise après un rafraîchissement : retour à la liste des joueurs pas encore passés
+if (S.phase === 'night' && S.night && S.night.stage === 'pass') {
+  if (!S.night.passed) S.night.passed = S.night.order.slice(0, (S.night.idx || 0) + (S.night.doneIdx === S.night.idx ? 1 : 0));
+  S.night.cur = null;
+  if (S.night.passed.length >= S.night.order.length) resolveNight();
   save();
 }
 render();
