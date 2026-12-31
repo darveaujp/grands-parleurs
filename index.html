@@ -6,9 +6,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Loups-Garous">
+<meta name="apple-mobile-web-app-title" content="Grands Parleurs">
 <meta name="theme-color" content="#0f1226">
-<title>Loups-Garous</title>
+<title>Grands Parleurs et Petits Faiseurs</title>
 <style>
 :root{--bg:#0f1226;--card:#1b1f3b;--card2:#272c52;--txt:#eef0ff;--mut:#a3a9d4;--acc:#f5b942;--red:#e5484d;--green:#3fb67a}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -92,55 +92,55 @@ td{padding:10px 8px;border-bottom:1px solid #ffffff18}
 <script>
 const KEY = 'loups-garous-v1';
 const CLOSE_EYES_MS = 7000;  // temps laissé au village pour fermer les yeux
-const WOLF_SLEEP_MS = 6000;  // temps laissé aux loups pour refermer les yeux
+const WOLF_SLEEP_MS = 6000;  // temps laissé aux Grands Parleurs pour refermer les yeux
 const MIN_ACT_MS = 5000;     // temps minimal à l'écran pendant le tour de l'iPad (pour tout le monde)
 
 const ROLES = {
-  loup: { name: 'Loup-Garou', icon: '🐺', cls: 'loup' },
-  villageois: { name: 'Villageois', icon: '🧑‍🌾', cls: 'vill' }
+  loup: { name: 'Grand Parleur', icon: '🗣️', cls: 'loup' },
+  villageois: { name: 'Petit Faiseur', icon: '🔨', cls: 'vill' }
 };
 
 const RULES = {
   loup: `
     <h3>🎯 Ton objectif</h3>
-    <ul><li>Dévorer les villageois jusqu'à ce que les loups-garous soient <b>au moins aussi nombreux</b> que les villageois encore en vie.</li></ul>
+    <ul><li>Faire taire les Petits Faiseurs jusqu'à ce que les Grands Parleurs soient <b>au moins aussi nombreux</b> que les Petits Faiseurs encore en vie.</li></ul>
     <h3>🗣️ Tes mots farfelus</h3>
     <ul>
       <li>Tu as reçu <b>3 mots farfelus</b> (affichés en haut de ta carte). Pendant le jour, tu dois réussir à en <b>placer un dans la conversation</b>, l'air de rien, sans te faire repérer.</li>
-      <li>Pour dévorer quelqu'un la 1<sup>re</sup> nuit, <b>chaque loup</b> doit avoir placé au moins 1 mot ; la 2<sup>e</sup> nuit, 2 mots ; la 3<sup>e</sup> nuit, 3 mots.</li>
-      <li>Si <b>un seul loup</b> n'a pas placé son mot, <b>personne n'est dévoré</b> cette nuit-là !</li>
-      <li>Un loup qui a placé ses 3 mots a un <b>free pass</b> pour le reste de la partie.</li>
+      <li>Pour faire taire quelqu'un la 1<sup>re</sup> nuit, <b>chaque Grand Parleur</b> doit avoir placé au moins 1 mot ; la 2<sup>e</sup> nuit, 2 mots ; la 3<sup>e</sup> nuit, 3 mots.</li>
+      <li>Si <b>un seul Grand Parleur</b> n'a pas placé son mot, <b>personne n'est réduit au silence</b> cette nuit-là !</li>
+      <li>Un Grand Parleur qui a placé ses 3 mots a un <b>free pass</b> pour le reste de la partie.</li>
       <li>La nuit, sur l'iPad, tu indiques honnêtement les mots que tu as placés.</li>
     </ul>
     <h3>🌙 La nuit</h3>
     <ul>
       <li>Quand la voix dit « Le village s'endort », ferme les yeux comme tout le monde.</li>
-      <li>Quand elle dit « Loups-garous, ouvrez les yeux », ouvre-les <b>sans bruit</b> et reconnais ta meute.</li>
-      <li>Concertez-vous <b>en silence, sans toucher l'iPad</b> : pointez du doigt le joueur à dévorer, hochez ou secouez la tête jusqu'à être tous d'accord.</li>
+      <li>Quand elle dit « Grands Parleurs, ouvrez les yeux », ouvre-les <b>sans bruit</b> et reconnais ta clique.</li>
+      <li>Concertez-vous <b>en silence, sans toucher l'iPad</b> : pointez du doigt le joueur à faire taire, hochez ou secouez la tête jusqu'à être tous d'accord.</li>
       <li>Refermez les yeux quand la voix vous le demande.</li>
-      <li>Ensuite, tout le monde ouvre les yeux et l'iPad passe de main en main. À ton tour, entre ton NIP, touche les mots que tu as placés dans la journée (ou « Aucun »), puis <b>la victime choisie par la meute</b>.</li>
-      <li>Si les loups ne choisissent pas tous la même victime, celle qui a reçu le plus de votes est dévorée (tirage au sort en cas d'égalité).</li>
+      <li>Ensuite, tout le monde ouvre les yeux et l'iPad passe de main en main. À ton tour, entre ton NIP, touche les mots que tu as placés dans la journée (ou « Aucun »), puis <b>la victime choisie par la clique</b>.</li>
+      <li>Si les Grands Parleurs ne choisissent pas tous la même victime, celle qui a reçu le plus de votes est réduite au silence (tirage au sort en cas d'égalité).</li>
     </ul>
     <h3>☀️ Le jour</h3>
     <ul>
       <li>Place ton mot farfelu dans la conversation, le plus naturellement possible.</li>
-      <li>Fais-toi passer pour un simple villageois : débats, accuse, vote… sans te trahir.</li>
+      <li>Fais-toi passer pour un simple Petit Faiseur : débats, accuse, vote… sans te trahir.</li>
       <li>Ne révèle jamais ton rôle.</li>
     </ul>`,
   villageois: `
     <h3>🎯 Ton objectif</h3>
-    <ul><li>Démasquer et éliminer <b>tous</b> les loups-garous cachés parmi les joueurs.</li></ul>
+    <ul><li>Démasquer et éliminer <b>tous</b> les Grands Parleurs cachés parmi les joueurs.</li></ul>
     <h3>🌙 La nuit</h3>
     <ul>
       <li>Quand la voix dit « Le village s'endort », ferme les yeux et garde-les fermés jusqu'à ce qu'elle annonce « Le village se réveille ».</li>
-      <li>Pas question de tricher en regardant : les loups-garous se concertent pendant ce temps !</li>
-      <li>Ensuite, tout le monde ouvre les yeux et l'iPad passe de main en main. À ton tour, entre ton NIP, dis si tu as entendu un mot bizarre dans la journée, puis touche le joueur qui l'a dit (ou celui que tu soupçonnes le plus) : ce geste <b>brouille les pistes</b>, pour que personne ne devine qui sont les loups. Le matin, l'app annonce le joueur le plus soupçonné par les villageois : un indice précieux pour le débat !</li>
+      <li>Pas question de tricher en regardant : les Grands Parleurs se concertent pendant ce temps !</li>
+      <li>Ensuite, tout le monde ouvre les yeux et l'iPad passe de main en main. À ton tour, entre ton NIP, dis si tu as entendu un mot bizarre dans la journée, puis touche le joueur qui l'a dit (ou celui que tu soupçonnes le plus) : ce geste <b>brouille les pistes</b>, pour que personne ne devine qui sont les Grands Parleurs. Le matin, l'app annonce le joueur le plus soupçonné par les Petits Faiseurs : un indice précieux pour le débat !</li>
     </ul>
     <h3>☀️ Le jour</h3>
     <ul>
-      <li>Au réveil, tu découvres qui a été dévoré pendant la nuit.</li>
+      <li>Au réveil, tu découvres qui a été réduit au silence pendant la nuit.</li>
       <li>Débats avec les autres, observe les comportements et accuse les suspects.</li>
-      <li><b>Ouvre grand les oreilles :</b> les loups-garous doivent glisser des mots farfelus dans la conversation pour pouvoir dévorer quelqu'un la nuit. Un mot bizarre ? C'est peut-être un loup !</li>
+      <li><b>Ouvre grand les oreilles :</b> les Grands Parleurs doivent glisser des mots farfelus dans la conversation pour pouvoir faire taire quelqu'un la nuit. Un mot bizarre ? C'est peut-être un Grand Parleur !</li>
       <li>Le village vote à main levée pour bannir un joueur. Ta voix est ta seule arme !</li>
     </ul>`
 };
@@ -149,26 +149,26 @@ const GENERAL_RULES = `
   <h2>📖 Règles du jeu</h2>
   <h3>Le principe</h3>
   <ul>
-    <li>Deux camps s'affrontent : les <b>Villageois</b> et les <b>Loups-Garous</b>, cachés parmi eux.</li>
+    <li>Deux camps s'affrontent : les <b>Petits Faiseurs</b> et les <b>Grands Parleurs</b>, cachés parmi eux.</li>
     <li>Chaque joueur reçoit un rôle au hasard, protégé par un NIP secret de 4 chiffres. Il peut le consulter à tout moment avec le bouton « Mon rôle ».</li>
-    <li>Le nombre de loups-garous est choisi automatiquement selon le nombre de joueurs et reste secret : les villageois ne savent pas combien il en reste.</li>
+    <li>Le nombre de Grands Parleurs est choisi automatiquement selon le nombre de joueurs et reste secret : les Petits Faiseurs ne savent pas combien il en reste.</li>
     <li>La partie commence par un <b>jour</b>, puis jours et nuits s'enchaînent.</li>
   </ul>
   <h3>🗣️ Les mots farfelus</h3>
   <ul>
-    <li>Chaque loup-garou reçoit 3 mots farfelus. Pendant le jour, il doit en placer un dans la conversation sans se faire repérer.</li>
-    <li>Pour dévorer quelqu'un la nuit n°1, chaque loup en vie doit avoir placé au moins 1 mot ; la nuit n°2, 2 mots ; la nuit n°3, 3 mots. Un loup qui a placé ses 3 mots a un free pass pour le reste de la partie.</li>
-    <li>Si un seul loup n'a pas réussi, <b>personne n'est dévoré</b> cette nuit-là.</li>
-    <li>Les loups déclarent eux-mêmes, en secret et sur l'honneur, les mots qu'ils ont placés.</li>
+    <li>Chaque Grand Parleur reçoit 3 mots farfelus. Pendant le jour, il doit en placer un dans la conversation sans se faire repérer.</li>
+    <li>Pour faire taire quelqu'un la nuit n°1, chaque Grand Parleur en vie doit avoir placé au moins 1 mot ; la nuit n°2, 2 mots ; la nuit n°3, 3 mots. Un Grand Parleur qui a placé ses 3 mots a un free pass pour le reste de la partie.</li>
+    <li>Si un seul Grand Parleur n'a pas réussi, <b>personne n'est réduit au silence</b> cette nuit-là.</li>
+    <li>Les Grands Parleurs déclarent eux-mêmes, en secret et sur l'honneur, les mots qu'ils ont placés.</li>
   </ul>
   <h3>🌙 La nuit</h3>
   <ul>
     <li>Une voix guide la nuit (bouton « Voix » pour la couper ; les consignes restent aussi à l'écran). Personne ne touche l'iPad tant que les yeux sont fermés.</li>
     <li>« Le village s'endort » : tout le monde ferme les yeux.</li>
-    <li>« Loups-garous, ouvrez les yeux » : seuls les loups ouvrent les yeux, se reconnaissent et choisissent leur victime <b>en silence, en la pointant du doigt</b>, pendant le temps de concertation choisi.</li>
-    <li>« Loups-garous, fermez les yeux », puis « Tout le monde ouvre les yeux ».</li>
-    <li>L'iPad passe alors de main en main : chacun entre son NIP. Les loups indiquent les mots placés dans la journée et touchent la victime convenue ; les villageois disent s'ils ont entendu un mot bizarre et touchent un suspect (ce qui brouille les pistes ; le matin, l'app annonce le joueur le plus soupçonné). Le bouton « Confirmer » reste bloqué quelques secondes pour tout le monde.</li>
-    <li>Si les loups n'ont pas tous choisi la même victime, la plus votée est dévorée (tirage au sort en cas d'égalité).</li>
+    <li>« Grands Parleurs, ouvrez les yeux » : seuls les Grands Parleurs ouvrent les yeux, se reconnaissent et choisissent leur victime <b>en silence, en la pointant du doigt</b>, pendant le temps de concertation choisi.</li>
+    <li>« Grands Parleurs, fermez les yeux », puis « Tout le monde ouvre les yeux ».</li>
+    <li>L'iPad passe alors de main en main : chacun entre son NIP. Les Grands Parleurs indiquent les mots placés dans la journée et touchent la victime convenue ; les Petits Faiseurs disent s'ils ont entendu un mot bizarre et touchent un suspect (ce qui brouille les pistes ; le matin, l'app annonce le joueur le plus soupçonné). Le bouton « Confirmer » reste bloqué quelques secondes pour tout le monde.</li>
+    <li>Si les Grands Parleurs n'ont pas tous choisi la même victime, la plus votée est réduite au silence (tirage au sort en cas d'égalité).</li>
   </ul>
   <h3>☀️ Le jour</h3>
   <ul>
@@ -178,8 +178,8 @@ const GENERAL_RULES = `
   </ul>
   <h3>🏆 Fin de la partie</h3>
   <ul>
-    <li>Les <b>Villageois</b> gagnent s'ils éliminent tous les loups-garous.</li>
-    <li>Les <b>Loups-Garous</b> gagnent dès qu'ils sont aussi nombreux que les villageois.</li>
+    <li>Les <b>Petits Faiseurs</b> gagnent s'ils éliminent tous les Grands Parleurs.</li>
+    <li>Les <b>Grands Parleurs</b> gagnent dès qu'ils sont aussi nombreux que les Petits Faiseurs.</li>
   </ul>`;
 
 const WORDS = ['saperlipopette', 'ornithorynque', 'topinambour', 'zigouigoui', 'hurluberlu', 'galimatias', 'scaphandre',
@@ -191,7 +191,7 @@ const WORDS = ['saperlipopette', 'ornithorynque', 'topinambour', 'zigouigoui', '
   'kangourou', 'trampoline', 'mille-pattes', 'escargot', 'bigoudi', 'perlimpinpin', 'tarte au sucre', 'grenouille',
   'tournevis', 'parapluie', 'dinosaure', 'licorne', 'bilboquet', 'pingouin', 'calembour', 'zouave', 'bretelles'];
 const WORDS_PER_WOLF = 3;
-// Pour dévorer la nuit n, chaque loup en vie doit avoir placé au moins n mots (free pass une fois ses 3 mots placés).
+// Pour faire taire la nuit n, chaque Grand Parleur en vie doit avoir placé au moins n mots (free pass une fois ses 3 mots placés).
 const wordsNeeded = n => Math.min(n, WORDS_PER_WOLF);
 const wolfReady = (w, n) => (w.used || []).length >= wordsNeeded(n);
 
@@ -215,7 +215,7 @@ const wolves = () => S.players.filter(p => p.role === 'loup');
 const pl = (n, one, many) => `${n} ${n > 1 ? many : one}`;
 function rnd(n) { const a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] % n; }
 function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; }
-// Nombre de loups tiré au hasard entre 1 et un maximum équilibré (environ 1 joueur sur 4, plus un),
+// Nombre de Grands Parleurs tiré au hasard entre 1 et un maximum équilibré (environ 1 joueur sur 4, plus un),
 // sans jamais dépasser un tiers des autres joueurs.
 function maxWolves(n) {
   const base = Math.max(1, Math.floor((n + 1) / 4));
@@ -244,7 +244,7 @@ function render() {
 function header() {
   const busy = V.sec || V.rules;
   const canRole = ['morning', 'day', 'dayResult'].includes(S.phase);
-  return `<header><h1>🐺 Loups-Garous</h1>${busy ? '' : `<div class="hbtns">
+  return `<header><h1>🗣️ Grands Parleurs</h1>${busy ? '' : `<div class="hbtns">
     ${canRole ? '<button class="btn small" data-a="myRole">🔒 Mon rôle</button>' : ''}
     <button class="btn small" data-a="voice">${S.voice === false ? '🔇' : '🔊'} Voix</button>
     <button class="btn small" data-a="rules">📖 Règles</button>
@@ -288,7 +288,7 @@ function setupView() {
       ${i > 0 ? `<button class="btn small" data-a="up" data-v="${i}" aria-label="Monter">↑</button>` : ''}
       <button class="btn small" data-a="rm" data-v="${i}" aria-label="Retirer">✕</button></span></div>`).join('')}</div>
   </div>
-  <div class="card center"><p style="margin:0">🤫 Le nombre de loups-garous est choisi automatiquement selon le nombre de joueurs, et il reste <b>secret</b>.</p>
+  <div class="card center"><p style="margin:0">🤫 Le nombre de Grands Parleurs est choisi automatiquement selon le nombre de joueurs, et il reste <b>secret</b>.</p>
     <p class="mut">${n >= 3 ? `${n} joueurs : c'est parti !` : 'Il faut au moins 3 joueurs (6 ou plus, c\'est encore mieux).'}</p></div>
   <button class="btn primary block" data-a="deal" ${ok ? '' : 'disabled'}>🎲 Distribuer les rôles au hasard</button>`;
 }
@@ -345,7 +345,7 @@ function roleCard(p) {
     const used = p.used || [];
     const words = (p.words || []).map(w => used.includes(w) ? `<s>${esc(w)}</s> ✅` : `<b>${esc(w)}</b>`).join(' · ');
     pack = `<div class="pack" style="margin-bottom:10px">🗣️ Tes mots farfelus : ${words}<br><small>${used.length >= WORDS_PER_WOLF ? 'Tes 3 mots sont placés : free pass pour le reste de la partie !' : `Mots placés : ${used.length}/${WORDS_PER_WOLF}`}</small></div>`
-      + `<div class="pack">${others.length ? `🐺 Ta meute : ${others.map(w => w.alive ? `<b>${esc(w.name)}</b>` : `<s>${esc(w.name)}</s> (éliminé)`).join(', ')}` : '🐺 Tu es le seul loup-garou du village.'}</div>`;
+      + `<div class="pack">${others.length ? `🗣️ Ta clique : ${others.map(w => w.alive ? `<b>${esc(w.name)}</b>` : `<s>${esc(w.name)}</s> (éliminé)`).join(', ')}` : '🗣️ Tu es le seul Grand Parleur du village.'}</div>`;
   }
   return `<div class="role ${R.cls}"><div class="ricon">${R.icon}</div><p class="who">${esc(p.name)}, tu es</p><h2 class="rname">${R.name}</h2>
     ${p.alive ? '' : '<p class="deadnote">💀 Tu as été éliminé(e). Reste silencieux et ne révèle rien !</p>'}
@@ -373,13 +373,13 @@ function nightView() {
   const cs = S.consultS || 45;
   if (step === 'intro') return hdr + `<div class="card center"><div style="font-size:70px">🌙</div><h2>La nuit tombe sur le village…</h2>
     <p>Une fois le bouton touché, <b>plus personne ne touche l'iPad</b> : la voix guide toute la nuit.</p>
-    <p class="mut">Temps de concertation des loups-garous :</p>
+    <p class="mut">Temps de concertation des Grands Parleurs :</p>
     <div class="row c">${[30, 45, 60, 90].map(x => `<button class="btn small ${x === cs ? 'primary' : ''}" data-a="nDur" data-v="${x}">${x} s</button>`).join('')}</div>
     <button class="btn primary" data-a="nSleep" style="margin-top:20px">Le village s'endort</button></div>`;
   if (step === 'sleep') return hdr + `<div class="card center"><div style="font-size:70px">😴</div><h2>Le village s'endort…</h2><p>Tout le monde ferme les yeux.</p>${ct}</div>`;
-  if (step === 'consult') return hdr + `<div class="card center"><div style="font-size:70px">🐺</div><h2 style="font-size:30px">Loups-garous, ouvrez les yeux</h2>
+  if (step === 'consult') return hdr + `<div class="card center"><div style="font-size:70px">🗣️</div><h2 style="font-size:30px">Grands Parleurs, ouvrez les yeux</h2>
     <p>Reconnaissez-vous et choisissez votre victime <b>en silence, en la pointant du doigt</b>.</p><p class="mut">Ne touchez pas l'iPad.</p>${ct}</div>`;
-  if (step === 'wolfSleep') return hdr + `<div class="card center"><div style="font-size:70px">😴</div><h2>Loups-garous, fermez les yeux…</h2>${ct}</div>`;
+  if (step === 'wolfSleep') return hdr + `<div class="card center"><div style="font-size:70px">😴</div><h2>Grands Parleurs, fermez les yeux…</h2>${ct}</div>`;
   const p = P(N.order[N.idx]);
   if (step === 'pass') {
     if (V.pinFor !== N.idx) {
@@ -407,7 +407,7 @@ function actView(p) {
     q = 'As-tu entendu un mot bizarre aujourd\'hui ?';
     chips = chip('oui', 'Oui', V.ans === 'oui') + chip('non', 'Non', V.ans === 'non');
   }
-  const hint = isW ? 'Touche la victime choisie par la meute cette nuit.' : 'Qui l\'a dit ? Sinon, touche le joueur que tu soupçonnes le plus.';
+  const hint = isW ? 'Touche la victime choisie par la clique cette nuit.' : 'Qui l\'a dit ? Sinon, touche le joueur que tu soupçonnes le plus.';
   return `<div class="card center"><h2>Fais ton choix</h2><p>${q}</p><div class="row c">${chips}</div><p>${hint}</p><p class="err">${V.err || '&nbsp;'}</p></div>
     <div class="grid">${targets.map(t => `<div class="pcard ${V.sel === t.id ? 'sel' : ''}" data-a="pick" data-v="${t.id}">${esc(t.name)}</div>`).join('')}</div>
     <div style="margin-top:18px"><button id="cf" class="btn primary block" data-a="nConfirm" disabled>Confirmer</button></div>`;
@@ -449,11 +449,11 @@ function morningView() {
     <h2>Le jour se lève sur le village…</h2><p>Tout le monde se réveille et se rassemble autour de l'iPad.</p>
     <button class="btn primary" data-a="reveal" style="margin-top:10px">Découvrir ce qui s'est passé cette nuit</button></div>`;
   if (!v) return `<div class="phase">☀️ Jour ${S.nightNo + 1}</div><div class="card center"><div style="font-size:70px">😅</div>
-    <h2>Personne n'a été dévoré cette nuit !</h2><p>Les loups-garous n'ont pas tous réussi à placer leur mot farfelu… ils sont restés le ventre vide.</p>
+    <h2>Personne n'a été réduit au silence cette nuit !</h2><p>Les Grands Parleurs n'ont pas tous réussi à placer leur mot farfelu… ils sont restés sans voix.</p>
     ${suspectsHtml()}
     <div style="margin-top:14px"><button class="btn primary" data-a="toDay">Commencer le débat</button></div></div>`;
   return `<div class="phase">☀️ Jour ${S.nightNo + 1}</div><div class="card center"><div style="font-size:70px">💀</div>
-    <p>Cette nuit, les loups-garous ont dévoré…</p><div class="big">${esc(v.name)}</div>
+    <p>Cette nuit, les Grands Parleurs ont fait taire…</p><div class="big">${esc(v.name)}</div>
     <p>qui était <span class="tag ${ROLES[v.role].cls}">${ROLES[v.role].icon} ${ROLES[v.role].name}</span></p>
     <p class="mut">${esc(v.name)} est éliminé(e) : à partir de maintenant, silence !</p>
     ${S.winner ? '' : suspectsHtml()}
@@ -461,16 +461,16 @@ function morningView() {
 }
 function suspectsHtml() {
   const s = (S.lastSuspects || []).map(id => `<b>${esc(P(id).name)}</b>`);
-  const txt = !s.length ? 'Aucun soupçon des villageois cette nuit.'
-    : s.length === 1 ? `🔎 Le joueur le plus soupçonné par les villageois cette nuit : ${s[0]}`
-    : `🔎 Les joueurs les plus soupçonnés par les villageois cette nuit (à égalité) : ${s.slice(0, -1).join(', ')} et ${s[s.length - 1]}`;
+  const txt = !s.length ? 'Aucun soupçon des Petits Faiseurs cette nuit.'
+    : s.length === 1 ? `🔎 Le joueur le plus soupçonné par les Petits Faiseurs cette nuit : ${s[0]}`
+    : `🔎 Les joueurs les plus soupçonnés par les Petits Faiseurs cette nuit (à égalité) : ${s.slice(0, -1).join(', ')} et ${s[s.length - 1]}`;
   return `<div class="card" style="margin:14px 0 0">${txt}</div>`;
 }
 const fmt = s => `${Math.floor(Math.abs(s) / 60)}:${String(Math.abs(s) % 60).padStart(2, '0')}`;
 function dayView() {
   const a = alive(), sel = V.sel != null ? P(V.sel) : null;
   return `<div class="phase">☀️ Jour ${S.nightNo + 1} — Débat et bannissement</div>
-  ${S.nightNo ? suspectsHtml() : `<div class="card center"><h2 style="margin-top:0">🌞 Premier jour</h2><p style="margin:0">Pas encore de victime. Loups-garous, c'est le moment de placer votre premier mot farfelu dans la conversation… Villageois, ouvrez grand les oreilles !</p></div>`}
+  ${S.nightNo ? suspectsHtml() : `<div class="card center"><h2 style="margin-top:0">🌞 Premier jour</h2><p style="margin:0">Pas encore de victime. Grands Parleurs, c'est le moment de placer votre premier mot farfelu dans la conversation… Petits Faiseurs, ouvrez grand les oreilles !</p></div>`}
   <div class="card center"><p class="mut" style="margin-top:0">Un doute sur ton rôle ? Consulte-le en secret avec ton NIP.</p>
     <button class="btn primary" data-a="myRole">🔒 Consulter mon rôle</button></div>
   <div class="card center"><h2>Minuteur du débat</h2>
@@ -478,7 +478,7 @@ function dayView() {
     <div class="row c">${[2, 3, 5].map(m => `<button class="btn small" data-a="tset" data-v="${m * 60}">${m} min</button>`).join('')}
       <button class="btn small primary" data-a="ttoggle">${T.run ? '⏸ Pause' : '▶︎ Démarrer'}</button></div></div>
   <div class="card"><h2>⚖️ Bannir un joueur du village</h2>
-    <p class="mut">Tout le village (les joueurs encore en vie) débat, puis vote à main levée pour bannir le joueur qu'il soupçonne d'être un loup-garou. Touchez le joueur qui a reçu le plus de votes.</p>
+    <p class="mut">Tout le village (les joueurs encore en vie) débat, puis vote à main levée pour bannir le joueur qu'il soupçonne d'être un Grand Parleur. Touchez le joueur qui a reçu le plus de votes.</p>
     <div class="grid">${a.map(p => `<div class="pcard ${V.sel === p.id ? 'sel' : ''}" data-a="pick" data-v="${p.id}">${esc(p.name)}</div>`).join('')}</div>
     <div class="row c" style="margin-top:18px"><button class="btn" data-a="noElim">Ne bannir personne</button>
       <button class="btn danger" data-a="elim" ${sel ? '' : 'disabled'}>Bannir ${sel ? esc(sel.name) : '…'}</button></div></div>`;
@@ -494,9 +494,9 @@ function dayResultView() {
 }
 function endView() {
   const v = S.winner === 'village';
-  return `<div class="card center"><div style="font-size:90px">${v ? '🏡🎉' : '🐺🌕'}</div>
-    <h2 style="font-size:34px">${v ? 'Le village a gagné !' : 'Les loups-garous ont gagné !'}</h2>
-    <p>${v ? 'Tous les loups-garous ont été éliminés.' : 'Les loups-garous sont désormais aussi nombreux que les villageois.'}</p></div>
+  return `<div class="card center"><div style="font-size:90px">${v ? '🔨🎉' : '🗣️🌕'}</div>
+    <h2 style="font-size:34px">${v ? 'Les Petits Faiseurs ont gagné !' : 'Les Grands Parleurs ont gagné !'}</h2>
+    <p>${v ? 'Tous les Grands Parleurs ont été éliminés.' : 'Les Grands Parleurs sont désormais aussi nombreux que les Petits Faiseurs.'}</p></div>
   <div class="card"><h2>Les rôles</h2><table>${S.players.map(p => `<tr><td><b>${esc(p.name)}</b></td>
     <td><span class="tag ${ROLES[p.role].cls}">${ROLES[p.role].icon} ${ROLES[p.role].name}</span></td>
     <td class="mut">${p.alive ? 'En vie' : 'Éliminé(e)'}</td></tr>`).join('')}</table></div>
@@ -558,11 +558,11 @@ const A = {
     V.nstep = 'sleep';
     countdown(CLOSE_EYES_MS, () => {
       V.nstep = 'consult';
-      speak('Loups-garous, ouvrez les yeux. Reconnaissez-vous, et choisissez votre victime en silence, en la pointant du doigt.');
+      speak('Grands Parleurs, ouvrez les yeux. Reconnaissez-vous, et choisissez votre victime en silence, en la pointant du doigt.');
       V.warned = false;
       countdown(cs * 1000, () => {
         V.nstep = 'wolfSleep';
-        speak('Loups-garous, fermez les yeux.');
+        speak('Grands Parleurs, fermez les yeux.');
         countdown(WOLF_SLEEP_MS, () => {
           S.night.stage = 'pass'; save();
           V = { nstep: 'pass' };
@@ -585,7 +585,7 @@ const A = {
   nConfirm: () => {
     if (V.sel == null || Date.now() - V.actStart < MIN_ACT_MS) return;
     const N = S.night, p = P(N.order[N.idx]);
-    if (p.role === 'loup' && P(V.sel).role === 'loup') { V.err = 'Ce joueur fait partie de ta meute. Choisis un villageois.'; V.sel = null; render(); return; }
+    if (p.role === 'loup' && P(V.sel).role === 'loup') { V.err = 'Ce joueur fait partie de ta clique. Choisis un Petit Faiseur.'; V.sel = null; render(); return; }
     if (V.ans == null) return;
     if (p.role === 'loup') { N.votes[p.id] = V.sel; p.used = (p.used || []).concat(V.ans.filter(w => p.words.includes(w) && !(p.used || []).includes(w))); } else (N.sus = N.sus || {})[p.id] = V.sel;
     N.idx++; V = { nstep: 'pass' };
