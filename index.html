@@ -112,11 +112,13 @@ const RULES = {
       <li>Si <b>un seul Grand Parleur</b> n'a pas placé son mot, <b>personne n'est réduit au silence</b> pendant cette panne-là !</li>
       <li>Un Grand Parleur qui a placé ses 3 mots a un <b>free pass</b> pour le reste de la partie.</li>
       <li>Pendant la panne, sur l'iPad, tu indiques honnêtement les mots que tu as placés.</li>
+      <li>Pendant le tour de table, tu vois les votes déjà faits par ta clique. En cas de désaccord, le joueur le plus visé est réduit au silence (au hasard en cas d'égalité).</li>
     </ul>
     <h3>🤝 Le recrutement</h3>
     <ul>
       <li>Si tu te retrouves <b>seul(e) Grand Parleur</b> et qu'il reste au moins 6 joueurs en vie, tu peux, une fois par partie, <b>recruter</b> un Petit Faiseur au lieu de faire taire quelqu'un.</li>
       <li>À la panne suivante, il reçoit un <b>ultimatum</b> en secret : s'il accepte, il devient Grand Parleur ; s'il refuse, il est slaqué.</li>
+      <li>La panne où la recrue accepte, c'est le recruteur qui décide seul de la victime.</li>
       <li>Personne ne sait s'il y a eu un recrutement.</li>
     </ul>
     <h3>🔌 La panne de courant</h3>
@@ -449,6 +451,12 @@ function nightView() {
   }
   return hdr + actView(p);
 }
+function cliqueVotes(p) {
+  const others = wolves().filter(w => w.alive && w.id !== p.id);
+  if (!others.length) return '';
+  const v = others.filter(w => S.night.votes[w.id] != null).map(w => `<b>${esc(w.name)}</b> a choisi <b>${esc(P(S.night.votes[w.id]).name)}</b>`);
+  return `🗳️ ${v.length ? 'Votes de ta clique : ' + v.join(' · ') : 'Ta clique n\'a pas encore voté.'}<br>`;
+}
 function actView(p) {
   const isW = p.role === 'loup', n = S.nightNo;
   if (V.done) { const t = V.peek != null ? P(V.peek) : null;
@@ -470,14 +478,16 @@ function actView(p) {
     if (V.ans == null) V.ans = [];
     const cl = wolves().filter(w => w.alive && w.id !== p.id).map(w => `<b>${esc(w.name)}</b>`).join(', ');
     q = `🤝 Bienvenue dans la clique avec ${cl} ! Tes mots farfelus : <b>${p.words.map(esc).join(' · ')}</b>. Ils seront exigés à partir de la prochaine panne.`; chips = '';
-    hint = 'Touche la victime de ton choix.';
+    const rec = S.players.find(w => w.role === 'loup' && w.alive && w.id !== p.id && !(w.recruited && w.joined === S.nightNo));
+    hint = `Cette panne-ci, c'est ${rec ? esc(rec.name) : 'ta clique'} qui choisit la victime. Touche un joueur pour camoufler ton tour.`;
+    hint = cliqueVotes(p) + hint;
   } else if (isW) {
     const left = (p.words || []).filter(w => !(p.used || []).includes(w));
     if (!left.length && V.ans == null) V.ans = [];
     q = 'Quels mots as-tu réussi à placer pendant le placotage ?';
     chips = left.length ? left.map(w => chip(esc(w), esc(w), (V.ans || []).includes(w))).join('') + chip('__none', 'Aucun', V.ans && !V.ans.length)
       : chip('__pass', '✅ Free pass : tes 3 mots sont placés', true);
-    hint = 'Touche la victime choisie par la clique.';
+    hint = cliqueVotes(p) + 'Touche la victime choisie par la clique.';
     if (canRecruit(p)) {
       const mc = (v, label) => `<button class="btn small ${(V.mode || 'kill') === v ? 'primary' : ''}" data-a="mode" data-v="${v}">${label}</button>`;
       chips += `</div><p>Tu es seul(e) : que veux-tu faire pendant cette panne ?</p><div class="row c">${mc('kill', '🤫 Faire taire')}${mc('recruit', '🤝 Recruter')}`;
@@ -703,7 +713,7 @@ const A = {
     const N = S.night, p = P(N.order[N.idx]);
     if (p.role === 'loup' && P(V.sel).role === 'loup') { V.err = 'Ce joueur fait partie de ta clique. Choisis un Petit Faiseur.'; V.sel = null; render(); return; }
     if (V.ans == null) return;
-    if (p.role === 'loup') { if (V.mode === 'recruit' && canRecruit(p)) { S.recruit = { by: p.id, target: V.sel, night: S.nightNo }; S.recruitUsed = true; } else N.votes[p.id] = V.sel; p.used = (p.used || []).concat(V.ans.filter(w => p.words.includes(w) && !(p.used || []).includes(w))); }
+    if (p.role === 'loup') { if (V.mode === 'recruit' && canRecruit(p)) { S.recruit = { by: p.id, target: V.sel, night: S.nightNo }; S.recruitUsed = true; } else if (!(p.recruited && p.joined === S.nightNo)) N.votes[p.id] = V.sel; p.used = (p.used || []).concat(V.ans.filter(w => p.words.includes(w) && !(p.used || []).includes(w))); }
     else if (p.role === 'grandmere') N.protect = V.sel;
     else if (p.role === 'matante') { p.seen = (p.seen || []).concat(V.sel); V.peek = V.sel; }
     else (N.sus = N.sus || {})[p.id] = V.sel;
