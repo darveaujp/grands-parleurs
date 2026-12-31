@@ -348,25 +348,21 @@ function nightView() {
   if (step === 'wolfSleep') return hdr + `<div class="card center"><div style="font-size:70px">😴</div><h2>Loups-garous, fermez les yeux…</h2>${ct}</div>`;
   const p = P(N.order[N.idx]);
   if (step === 'pass') {
+    if (V.pinFor !== N.idx) {
+      V.pinFor = N.idx;
+      startPin(b => { if (b === p.pin) { V.nstep = 'act'; V.sel = null; V.actStart = Date.now(); V.err = ''; } else V.err = 'NIP incorrect.'; render(); }, () => { });
+    }
     const prog = `<div class="progress">${N.order.map((_, i) => `<i class="${i < N.idx ? 'on' : ''}"></i>`).join('')}</div>`;
-    return hdr + `<div class="card center">${N.idx === 0 ? '<p>Tout le monde ouvre les yeux. L\'iPad passe maintenant de main en main.</p>' : ''}
-      <p class="mut">Passe l'iPad à</p><div class="big">${esc(p.name)}</div>${prog}
-      <button class="btn primary" data-a="nMe" style="margin-top:10px">Je suis ${esc(p.name)}</button></div>`;
+    return hdr + (N.idx === 0 ? '<p class="center">Tout le monde ouvre les yeux. L\'iPad passe maintenant de main en main.</p>' : '') + prog
+      + pinPad(`Passe l'iPad à <span style="color:var(--acc)">${esc(p.name)}</span>`, `${esc(p.name)}, entre ton NIP à l'abri des regards.`).replace('<button class="key fn" data-a="pinCancel">Annuler</button>', '<span></span>');
   }
-  if (step === 'pin') return hdr + pinPad(`${esc(p.name)}, entre ton NIP`, '');
   return hdr + actView(p);
 }
 function actView(p) {
   const isW = p.role === 'loup';
-  const targets = isW ? alive().filter(x => x.role !== 'loup') : alive().filter(x => x.id !== p.id);
-  let info;
-  if (isW) {
-    const pack = wolves().filter(w => w.alive && w.id !== p.id);
-    info = `<h2>Qui dévorer cette nuit ?</h2><p>Tu es <b>Loup-Garou</b>. ${pack.length ? `Ta meute : <b>${pack.map(w => esc(w.name)).join(', ')}</b>. Touche la victime choisie ensemble.` : 'Tu chasses seul : touche ta victime.'}</p>`;
-  } else {
-    info = `<h2>Qui soupçonnes-tu ?</h2><p>Tu es <b>Villageois</b>. Pour brouiller les pistes, touche le joueur que tu soupçonnes le plus.</p>`;
-  }
-  return `<div class="card">${info}</div>
+  const targets = alive().filter(x => x.id !== p.id);
+  const hint = isW ? 'Touche la victime choisie par la meute cette nuit.' : 'Touche le joueur que tu soupçonnes le plus.';
+  return `<div class="card center"><h2>Fais ton choix</h2><p>${hint}</p><p class="err">${V.err || '&nbsp;'}</p></div>
     <div class="grid">${targets.map(t => `<div class="pcard ${V.sel === t.id ? 'sel' : ''}" data-a="pick" data-v="${t.id}">${esc(t.name)}</div>`).join('')}</div>
     <div style="margin-top:18px"><button id="cf" class="btn primary block" data-a="nConfirm" disabled>Confirmer</button></div>`;
 }
@@ -523,6 +519,7 @@ const A = {
   nConfirm: () => {
     if (V.sel == null || Date.now() - V.actStart < MIN_ACT_MS) return;
     const N = S.night, p = P(N.order[N.idx]);
+    if (p.role === 'loup' && P(V.sel).role === 'loup') { V.err = 'Ce joueur fait partie de ta meute. Choisis un villageois.'; V.sel = null; render(); return; }
     if (p.role === 'loup') N.votes[p.id] = V.sel;
     N.idx++; V = { nstep: 'pass' };
     if (N.idx >= N.order.length) resolveNight();
