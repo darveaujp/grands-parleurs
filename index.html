@@ -141,6 +141,7 @@ const GENERAL_RULES = `
   <ul>
     <li>Deux camps s'affrontent : les <b>Villageois</b> et les <b>Loups-Garous</b>, cachés parmi eux.</li>
     <li>Chaque joueur reçoit un rôle au hasard, protégé par un NIP secret de 4 chiffres. Il peut le consulter à tout moment avec le bouton « Mon rôle ».</li>
+    <li>Le nombre de loups-garous est choisi automatiquement selon le nombre de joueurs et reste secret : les villageois ne savent pas combien il en reste.</li>
   </ul>
   <h3>🌙 La nuit</h3>
   <ul>
@@ -170,7 +171,7 @@ let T = { rem: 180, run: false, h: null, ctx: null };  // minuteur du débat
 let tick = null;
 
 function freshState(names) {
-  return { phase: 'setup', names, numWolves: 1, players: [], nightNo: 0, night: null, lastVictim: null, lastElim: null, winner: null };
+  return { phase: 'setup', names, players: [], nightNo: 0, night: null, lastVictim: null, lastElim: null, winner: null };
 }
 function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { } }
 function load() { try { return JSON.parse(localStorage.getItem(KEY)); } catch (e) { return null; } }
@@ -183,6 +184,8 @@ const wolves = () => S.players.filter(p => p.role === 'loup');
 const pl = (n, one, many) => `${n} ${n > 1 ? many : one}`;
 function rnd(n) { const a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] % n; }
 function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+// 3-6 joueurs : 1 loup · 7-10 : 2 · 11-14 : 3 · 15-18 : 4 …
+function wolfCount(n) { return Math.max(1, Math.floor((n + 1) / 4)); }
 function checkWin() {
   const a = alive(), w = a.filter(p => p.role === 'loup').length;
   if (w === 0) return 'village';
@@ -238,10 +241,7 @@ function startPin(onPin, onCancel) { V.buf = ''; V.err = ''; V.onPin = onPin; V.
 /* ---------- configuration ---------- */
 function setupView() {
   const n = S.names.length;
-  const maxW = Math.max(1, Math.floor((n - 1) / 2));
-  if (S.numWolves > maxW) S.numWolves = maxW;
-  const sug = Math.max(1, Math.round(n / 4));
-  const ok = n >= 3 && S.numWolves * 2 < n;
+  const ok = n >= 3;
   return `
   <div class="card">
     <h2>Joueurs (${n})</h2>
@@ -252,11 +252,8 @@ function setupView() {
       ${i > 0 ? `<button class="btn small" data-a="up" data-v="${i}" aria-label="Monter">↑</button>` : ''}
       <button class="btn small" data-a="rm" data-v="${i}" aria-label="Retirer">✕</button></span></div>`).join('')}</div>
   </div>
-  <div class="card center">
-    <h2>Nombre de loups-garous</h2>
-    <div class="stepper"><button class="btn" data-a="wm" ${S.numWolves <= 1 ? 'disabled' : ''}>−</button><span class="big">${S.numWolves}</span><button class="btn" data-a="wp" ${S.numWolves >= maxW ? 'disabled' : ''}>+</button></div>
-    <p class="mut">${n >= 3 ? `${pl(S.numWolves, 'loup-garou', 'loups-garous')} et ${pl(n - S.numWolves, 'villageois', 'villageois')}. Suggestion pour ${n} joueurs : ${sug}.` : 'Il faut au moins 3 joueurs (6 ou plus, c\'est encore mieux).'}</p>
-  </div>
+  <div class="card center"><p style="margin:0">🤫 Le nombre de loups-garous est choisi automatiquement selon le nombre de joueurs, et il reste <b>secret</b>.</p>
+    <p class="mut">${n >= 3 ? `${n} joueurs : c'est parti !` : 'Il faut au moins 3 joueurs (6 ou plus, c\'est encore mieux).'}</p></div>
   <button class="btn primary block" data-a="deal" ${ok ? '' : 'disabled'}>🎲 Distribuer les rôles au hasard</button>`;
 }
 function addName() {
@@ -264,7 +261,7 @@ function addName() {
   if (!name) { el.focus(); return; }
   if (S.names.some(n => n.toLowerCase() === name.toLowerCase())) { V.nameErr = `« ${name} » est déjà dans la liste.`; V.focus = true; render(); return; }
   V.nameErr = '';
-  S.names.push(name); S.numWolves = Math.max(1, Math.round(S.names.length / 4));
+  S.names.push(name);
   save(); V.focus = true; render();
 }
 
@@ -468,10 +465,8 @@ const A = {
   reset: () => ask('Abandonner la partie en cours et revenir à la configuration ?', 'Abandonner', () => { stopTimer(); S = freshState(S.names); save(); V = {}; render(); }, true),
   up: i => { i = +i; [S.names[i - 1], S.names[i]] = [S.names[i], S.names[i - 1]]; save(); render(); },
   rm: i => { S.names.splice(+i, 1); save(); render(); },
-  wm: () => { S.numWolves = Math.max(1, S.numWolves - 1); save(); render(); },
-  wp: () => { S.numWolves++; save(); render(); },
   deal: () => {
-    const wolfIdx = new Set(shuffle(S.names.map((_, i) => i)).slice(0, S.numWolves));
+    const wolfIdx = new Set(shuffle(S.names.map((_, i) => i)).slice(0, wolfCount(S.names.length)));
     S.players = S.names.map((name, i) => ({ id: i, name, role: wolfIdx.has(i) ? 'loup' : 'villageois', pin: null, alive: true }));
     S.phase = 'distribution'; S.nightNo = 0; S.winner = null; save(); V = {}; render();
   },
@@ -546,7 +541,7 @@ const A = {
     }, true);
   },
   noElim: () => ask('Ne bannir personne aujourd\'hui ?', 'Confirmer', () => { stopTimer(); S.lastElim = null; S.phase = 'dayResult'; save(); V = {}; render(); }),
-  again: () => { S = freshState(S.names); S.numWolves = Math.max(1, Math.round(S.names.length / 4)); save(); V = {}; render(); },
+  again: () => { S = freshState(S.names); save(); V = {}; render(); },
   newGame: () => { S = freshState([]); save(); V = {}; render(); }
 };
 
