@@ -182,14 +182,12 @@ const GENERAL_RULES = `
     <li>Les <b>Grands Parleurs</b> gagnent dès qu'ils sont aussi nombreux que les Petits Faiseurs.</li>
   </ul>`;
 
-const WORDS = ['saperlipopette', 'ornithorynque', 'topinambour', 'zigouigoui', 'hurluberlu', 'galimatias', 'scaphandre',
-  'carabistouille', 'tohu-bohu', 'cucurbitacée', 'rhododendron', 'pamplemousse', 'hippopotame', 'croquignolet', 'mirliton',
-  'ventripotent', 'tintamarre', 'coquecigrue', 'billevesée', 'fripouille', 'pétaouchnok', 'cornichon', 'ouistiti',
-  'flibustier', 'cacahuète', 'wapiti', 'trottinette', 'chouquette', 'guimauve', 'raton laveur', 'orignal', 'caribou',
-  'cabane à sucre', 'tire d\'érable', 'pantoufle', 'chamboule-tout', 'patapouf', 'gargouille', 'barbapapa',
-  'zébulon', 'tralala', 'pirouette', 'scoubidou', 'hoquet', 'moustache', 'chocolatine', 'brocoli', 'abracadabra',
-  'kangourou', 'trampoline', 'mille-pattes', 'escargot', 'bigoudi', 'perlimpinpin', 'tarte au sucre', 'grenouille',
-  'tournevis', 'parapluie', 'dinosaure', 'licorne', 'bilboquet', 'pingouin', 'calembour', 'zouave', 'bretelles'];
+const WORDS = ['tuque', 'mitaines', 'gougounes', 'bobettes', 'barniques', 'sacoche', 'débarbouillette', 'foufounes',
+  'poutine', 'pâté chinois', 'cretons', 'bines', 'guédille', 'pinottes', 'sloche', 'suçon', 'liqueur', 'tire d\'érable',
+  'cabane à sucre', 'dépanneur', 'bécosse', 'maringouin', 'bibitte', 'pitou', 'minou', 'toune', 'bebelle', 'patente',
+  'cossins', 'piasse', 'cenne', 'trâlée', 'tiguidou', 'pantoute', 'coudonc', 'tabarouette', 'mautadine', 'ayoye', 'ouache',
+  'frette', 'quétaine', 'écœurant', 'tannant', 'chicane', 'chialer', 'placoter', 'magasiner', 's\'enfarger', 'garrocher',
+  'zigonner', 'taponner', 'achaler', 'écornifler', 'bougonner', 'niaiser', 'pogner', 'bec', 'flo', 'char', 'bas de laine'];
 const WORDS_PER_WOLF = 3;
 // Pour faire taire la nuit n, chaque Grand Parleur en vie doit avoir placé au moins n mots (free pass une fois ses 3 mots placés).
 const wordsNeeded = n => Math.min(n, WORDS_PER_WOLF);
