@@ -12,7 +12,7 @@
 <style>
 :root{--bg:#fff3dc;--card:#ffffff;--card2:#ffe6b3;--line:#1b1530;--ink:#1b1530;--txt:#1b1530;--mut:#5f5873;--acc:#ff5a36;--yel:#ffc533;--red:#e0283f;--green:#16a06b;--tint:#fff3dc;--onacc:#fff;--font:ui-rounded,"SF Pro Rounded","Nunito",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;min-height:100%;background:var(--bg);color:var(--txt);font-family:var(--font);-webkit-font-smoothing:antialiased}
+html,body{margin:0;overscroll-behavior:none;min-height:100%;background:var(--bg);color:var(--txt);font-family:var(--font);-webkit-font-smoothing:antialiased}
 body{min-height:100vh;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;transition:background-color .5s,color .5s;background-image:radial-gradient(rgba(27,21,48,.07) 1.5px,transparent 1.5px);background-size:22px 22px}
 body.night{--bg:#16154a;--card:#24236a;--card2:#302f85;--ink:#07061f;--line:#07061f;--txt:#fff3dc;--mut:#b4b2e6;--acc:#ffc533;--onacc:#1b1530;--tint:#1c1b58;background-image:radial-gradient(rgba(255,255,255,.07) 1.5px,transparent 1.5px)}
 input{-webkit-user-select:text;user-select:text}
@@ -748,7 +748,7 @@ const A = {
     else if (p.role === 'grandmere') N.protect = V.sel;
     else if (p.role === 'matante') { p.seen = (p.seen || []).concat(V.sel); V.peek = V.sel; }
     else (N.sus = N.sus || {})[p.id] = V.sel;
-    V.done = true; V.doneAt = Date.now(); save(); render();
+    N.doneIdx = N.idx; V.done = true; V.doneAt = Date.now(); save(); render();
   },
   peekDone: () => {
     if (!V.done || turnLeft() > 0) return;
@@ -814,6 +814,12 @@ document.addEventListener('click', e => {
 });
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'nm') { e.preventDefault(); addName(); } });
 
+// Reprise après un rafraîchissement : un tour déjà confirmé passe au joueur suivant
+if (S.phase === 'night' && S.night && S.night.stage === 'pass' && S.night.doneIdx === S.night.idx) {
+  S.night.idx++;
+  if (S.night.idx >= S.night.order.length) resolveNight();
+  save();
+}
 render();
 </script>
 </body>
