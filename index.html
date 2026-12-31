@@ -126,6 +126,12 @@ th{text-align:left;font-size:14px;padding:6px 4px}
 .trophies{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}.troph{display:flex;gap:12px;align-items:center;border:3px solid var(--ink);border-radius:14px;padding:10px 12px;background:var(--card)}.troph>span{font-size:34px}.troph small{font-weight:800;opacity:.75}
 .surprise{border-style:dashed}.emos{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}.emos .btn{font-size:22px;min-width:48px}
 .av.emo{font-size:26px}
+details.fold>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px}
+details.fold>summary::-webkit-details-marker,details.rfold>summary::-webkit-details-marker{display:none}
+details.fold>summary h2{margin:0;flex:1}details.fold>summary::after{content:'▸';font-size:22px;font-weight:900}details.fold[open]>summary::after{content:'▾'}
+details.fold[open]>summary{margin-bottom:12px}
+details.rfold{margin-top:12px;text-align:left}details.rfold>summary{cursor:pointer;font-weight:800;list-style:none}details.rfold>summary::before{content:'▸ '}details.rfold[open]>summary::before{content:'▾ '}
+.lockmsg{font-weight:800;text-align:center;margin:12px 0 0}
 </style>
 </head>
 <body>
@@ -377,7 +383,7 @@ function render() {
   if (V.modal) h += `<div class="modal"><div class="card center"><p>${V.modal.text}</p>
     <div class="row c" style="margin-top:16px"><button class="btn" data-a="modalNo">Annuler</button><button class="btn ${V.modal.danger ? 'danger' : 'primary'}" data-a="modalYes">${V.modal.ok}</button></div></div></div>`;
   const keepIn = [...$app.querySelectorAll('#lw,#dg')].map(i => [i.id, i.value, document.activeElement === i]);
-  $app.innerHTML = h;
+  $app.innerHTML = h; foldify($app);
   keepIn.forEach(([id, v, f]) => { const i = document.getElementById(id); if (i) { i.value = v; if (f) i.focus(); } });
   const key = [S.phase, V.rules, V.sec && (['create', 'confirm', 'enter'].includes(V.sec.step) ? 'pin' : V.sec.step), V.nstep === 'pin' ? 'pass' : V.nstep, S.night && S.night.cur, V.revealed, V.done, V.ult, S.revenge].join('|');
   if (key !== lastKey) { lastKey = key; $app.classList.remove('enter'); void $app.offsetWidth; $app.classList.add('enter'); } else $app.classList.remove('enter');
@@ -397,7 +403,21 @@ function header() {
   </div>`}</header>`;
 }
 
+const FOLD = {};
+document.addEventListener('toggle', e => { const d = e.target; if (d.dataset && d.dataset.f) FOLD[d.dataset.f] = d.open; }, true);
+function foldify(root) {
+  root.querySelectorAll('[data-fold]').forEach(el => {
+    const d = document.createElement('details'), sm = document.createElement('summary'), id = el.dataset.fold;
+    d.className = el.className + ' fold'; d.dataset.f = id;
+    const h = el.querySelector('h2'); if (h) sm.appendChild(h);
+    d.appendChild(sm); while (el.firstChild) d.appendChild(el.firstChild);
+    d.open = id in FOLD ? FOLD[id] : el.dataset.open === '1';
+    el.replaceWith(d);
+  });
+  root.querySelectorAll('details.rfold[data-f]').forEach(d => { if (d.dataset.f in FOLD) d.open = FOLD[d.dataset.f]; });
+}
 function afterRender() {
+  foldify(document.getElementById('app'));
   clearInterval(tick); tick = null;
   if (V.until && !V.modal) { tickCountdown(); tick = setInterval(tickCountdown, 250); }
   if (S.phase === 'night' && V.nstep === 'act' && !V.sec && !V.rules && !V.modal) { updConfirm(); tick = setInterval(updConfirm, 250); }
@@ -435,11 +455,11 @@ function setupView() {
       <button class="btn small" data-a="rm" data-v="${i}" aria-label="Retirer">✕</button></span></div>${V.emoFor === i ? `<div class="emos">${EMOJIS.map(e => `<button class="btn small" data-a="emoSet" data-v="${e}">${e}</button>`).join('')}<button class="btn small" data-a="emoSet" data-v="">${esc(nm.charAt(0).toUpperCase())}</button></div>` : ''}`).join('')}</div>
     ${n ? '<p class="mut">Touche un avatar pour choisir un emoji.</p>' : ''}
   </div>
-  <div class="card center"><h2>⏱️ Durée du placotage</h2><p class="mut">Le temps du débat avant de slaquer. Tu pourras aussi l'ajuster pendant la partie.</p>
+  <div class="card center" data-fold="duree"><h2>⏱️ Durée du placotage : ${dayDur() / 60} min</h2><p class="mut">Le temps du débat avant de slaquer. Tu pourras aussi l'ajuster pendant la partie.</p>
     <div class="row c"><button class="btn" data-a="dayMin" data-v="-1" aria-label="Moins">−</button><div class="timer" style="min-width:150px">${dayDur() / 60} min</div><button class="btn" data-a="dayMin" data-v="1" aria-label="Plus">+</button></div></div>
-  <div class="card"><h2>🎭 Rôles optionnels</h2><p class="mut">Touchez un rôle pour l'activer. Chaque rôle activé est donné en secret à un Petit Faiseur.</p>
+  <div class="card" data-fold="roles"><h2>🎭 Rôles optionnels${Object.keys(SPECIAL).filter(k => S.opts[k]).length ? ` (${Object.keys(SPECIAL).filter(k => S.opts[k]).length})` : ''}</h2><p class="mut">Touchez un rôle pour l'activer. Chaque rôle activé est donné en secret à un Petit Faiseur.</p>
     <div class="grid">${Object.entries(SPECIAL).map(([k, r]) => `<div class="pcard ${S.opts[k] ? 'sel' : ''}" data-a="opt" data-v="${k}">${r.icon} ${r.name}<small>${S.opts[k] ? '✓ Activé' : 'Désactivé'}</small></div>`).join('')}</div></div>
-  <div class="card"><h2>🏠 Mots de la famille</h2><p class="mut">Ajoute tes propres mots farfelus (jokes de famille, surnoms…). Ils sont mélangés en secret aux autres et ne s'affichent plus après l'ajout. Sépare plusieurs mots par des virgules.</p>
+  <div class="card" data-fold="fam"><h2>🏠 Mots de la famille</h2><p class="mut">Ajoute tes propres mots farfelus (jokes de famille, surnoms…). Ils sont mélangés en secret aux autres et ne s'affichent plus après l'ajout. Sépare plusieurs mots par des virgules.</p>
     <div class="row"><input id="fw" type="text" maxlength="60" placeholder="Un mot de la famille" autocomplete="off"><button class="btn primary" type="button" data-a="famAdd">Ajouter</button></div>
     <p class="mut">${famWords().length ? `${pl(famWords().length, 'mot de la famille', 'mots de la famille')} en réserve. ${V.famOk ? '✓ Ajouté !' : ''}` : 'Aucun mot de la famille sur cet appareil.'}${FILE_WORDS.length ? ` Le fichier mots-famille.json en ajoute ${FILE_WORDS.length} sur tous les appareils.` : ''}</p>
     ${famWords().length ? `<div class="row"><button class="btn small" data-a="famShow">${V.famShow ? '🙈 Cacher les mots' : '👀 Voir les mots'}</button><button class="btn small" data-a="famClear">Tout effacer</button></div>
@@ -448,7 +468,7 @@ function setupView() {
     <p class="mut">${n >= 3 ? `${n} joueurs : c'est parti !` : 'Il faut au moins 3 joueurs (6 ou plus, c\'est encore mieux).'}</p></div>
   <button class="btn primary block" data-a="deal" ${ok ? '' : 'disabled'}>🎲 Distribuer les rôles au hasard</button>
   <div style="margin-top:20px">${scoresHtml(null, true)}</div>
-  ${matchMedia('(display-mode: standalone)').matches || navigator.standalone ? '' : `<div class="card center"><h2>📲 Installer l'app</h2><p class="mut">Pour l'avoir sur l'écran d'accueil, en plein écran et même sans Internet (sur un seul appareil) :<br>iPad / iPhone : bouton Partager, puis « Sur l'écran d'accueil ».<br>Android : menu ⋮, puis « Installer l'application ».</p>${window.instEvt ? '<button class="btn primary" data-a="install">📲 Installer</button>' : ''}</div>`}`;
+  ${matchMedia('(display-mode: standalone)').matches || navigator.standalone ? '' : `<div class="card center" data-fold="inst"><h2>📲 Installer l'app</h2><p class="mut">Pour l'avoir sur l'écran d'accueil, en plein écran et même sans Internet (sur un seul appareil) :<br>iPad / iPhone : bouton Partager, puis « Sur l'écran d'accueil ».<br>Android : menu ⋮, puis « Installer l'application ».</p>${window.instEvt ? '<button class="btn primary" data-a="install">📲 Installer</button>' : ''}</div>`}`;
 }
 const normW = w => String(w).trim().replace(/^s['’]/i, '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
 const canDefi = id => S.phase === 'day' && !!P(id) && P(id).alive && (S.defiDone || []).filter(x => x === id).length < (S.card === 'double' ? 2 : 1);
@@ -558,7 +578,7 @@ function roleCard(p) {
   if (p.role === 'ticoune' && p.outed) pack = `<div class="pack">🤪 Le party t'a déjà slaqué une fois : tu restes, mais tu ne votes plus.</div>`;
   return `<div class="role ${R.cls}"><div class="ricon">${R.icon}</div><p class="who">${esc(p.name)}, tu es</p><h2 class="rname">${R.name}</h2>
     ${p.alive ? '' : '<p class="deadnote">💀 Tu as été éliminé(e). Reste silencieux et ne révèle rien !</p>'}
-    ${pack}${RULES[p.role]}</div>`;
+    ${pack}<details class="rfold" data-f="regles"><summary>📖 Règles de mon rôle</summary>${RULES[p.role]}</details></div>`;
 }
 
 /* ---------- panne de courant (nuit) ---------- */
@@ -772,13 +792,14 @@ function dayView() {
   if (S.card === 'neige') h = h.replace(/<div class="card"><h2>⚖️ Slaquer[\s\S]*$/, `<div class="card center"><h2>❄️ Tempête de neige</h2><p>Personne ne peut être slaqué pendant ce placotage.</p><button class="btn primary" data-a="noElim">Terminer le placotage</button></div>`);
   return h;
 }
+const slaqLocked = () => T.rem > 0 && !S.dayOver;
 function dayView0() {
-  const a = alive(), sel = V.sel != null ? P(V.sel) : null;
+  const a = alive(), sel = V.sel != null ? P(V.sel) : null, lk = slaqLocked();
   return `<div class="phase">Placotage n°${S.nightNo + 1} — Débat et vote</div>
   ${S.nightNo ? suspectsHtml() : `<div class="card center"><h2 style="margin-top:0">💬 Premier placotage</h2><p style="margin:0">Pas encore de victime. Grands Parleurs, c'est le moment de placer votre premier mot farfelu dans la conversation… Petits Faiseurs, ouvrez grand les oreilles !</p></div>`}
   <div class="card center"><p class="mut" style="margin-top:0">Un doute sur ton rôle ? Consulte-le en secret avec ton NIP.</p>
     <button class="btn primary" data-a="myRole">🔒 Consulter mon rôle</button></div>
-  ${defiBanner()}<div class="card center"><h2>🕵️ Défi de mot</h2><p class="mut">Tu as entendu un joueur placer un mot farfelu ? Accuse-le en secret avec ce mot. Un défi par joueur par placotage.</p>
+  ${defiBanner()}<div class="card center" data-fold="defi"><h2>🕵️ Défi de mot</h2><p class="mut">Tu as entendu un joueur placer un mot farfelu ? Accuse-le en secret avec ce mot. Un défi par joueur par placotage.</p>
     <button class="btn" data-a="defi">🕵️ Lancer un défi</button></div>
   <div class="card center"><h2>Minuteur du débat</h2>
     <div class="timer ${T.rem <= 0 ? 'over' : ''}" id="tm">${fmt(T.rem)}</div>
@@ -787,8 +808,9 @@ function dayView0() {
   <div class="card"><h2>⚖️ Slaquer un joueur du party</h2>
     <p class="mut">Tout le party (les joueurs encore en vie) placote, puis vote à main levée pour slaquer le joueur qu'il soupçonne d'être un Grand Parleur. Touchez le joueur qui a reçu le plus de votes.</p>
     <div class="grid">${a.map(p => `<div class="pcard ${V.sel === p.id ? 'sel' : ''}" data-a="pick" data-v="${p.id}">${esc(p.name)}${p.outed ? '<small>🤪 ne vote plus</small>' : ''}</div>`).join('')}</div>
-    <div class="row c" style="margin-top:18px"><button class="btn" data-a="noElim">Ne slaquer personne</button>
-      <button class="btn danger" data-a="elim" ${sel ? '' : 'disabled'}>Slaquer ${sel ? esc(sel.name) : '…'}</button></div></div>`;
+    ${lk ? `<p class="lockmsg">🔒 Le vote s'ouvre à la fin du minuteur.</p><div class="row c" style="margin-top:10px"><button class="btn small" data-a="tEnd">⏭️ Terminer le débat</button></div>` : ''}
+    <div class="row c" style="margin-top:18px"><button class="btn" data-a="noElim" ${lk ? 'disabled' : ''}>Ne slaquer personne</button>
+      <button class="btn danger" data-a="elim" ${sel && !lk ? '' : 'disabled'}>Slaquer ${sel ? esc(sel.name) : '…'}</button></div></div>`;
 }
 function dayResultView() {
   const e = S.lastElim != null ? P(S.lastElim) : null;
@@ -814,7 +836,7 @@ function scoresHtml(names, clear) {
   const list = Object.entries(loadScores()).filter(([n]) => !names || names.includes(n)).sort((a, b) => b[1].w - a[1].w || a[1].g - b[1].g || a[0].localeCompare(b[0]));
   if (!list.length) return '';
   const medal = w => { const ws = [...new Set(list.map(x => x[1].w))].filter(x => x > 0); const k = ws.indexOf(w); return ['🥇 ', '🥈 ', '🥉 '][k] || ''; };
-  return `<div class="card"><h2>🏆 Tableau des scores</h2><table><tr><th>Joueur</th><th>Victoires</th><th>Parties</th><th>🗣️ Victoires en Grand Parleur</th></tr>
+  return `<div class="card" data-fold="scores"><h2>🏆 Tableau des scores</h2><table><tr><th>Joueur</th><th>Victoires</th><th>Parties</th><th>🗣️ Victoires en Grand Parleur</th></tr>
     ${list.map(([n, r]) => `<tr><td>${medal(r.w)}<b>${esc(n)}</b></td><td>${r.w}</td><td>${r.g}</td><td>${r.gpw} sur ${r.gp}</td></tr>`).join('')}</table>
     ${clear ? '<div style="margin-top:12px"><button class="btn small" data-a="clearScores">Effacer les scores</button></div>' : ''}</div>`;
 }
@@ -872,14 +894,14 @@ function bilanHtml() {
   const gp = S.players.filter(p => p.words);
   const words = gp.length ? `<h3>🗣️ Les mots des Grands Parleurs</h3><ul>${gp.map(p => `<li>${nm(p.id)} : ${p.words.map(w => (p.used || []).includes(w) ? `${esc(w)} ✅` : `<span class="mut">${esc(w)}</span>`).join(' · ')}</li>`).join('')}</ul>` : '';
   const lw = Object.entries(S.lw || {}).map(([id, t]) => `<li>${nm(+id)} : « ${esc(t)} »</li>`).join('');
-  return `<div class="card bilan"><h2>📜 Bilan de la partie</h2>${words}${out}${lw ? `<h3>🪦 Dernières paroles</h3><ul>${lw}</ul>` : ''}</div>`;
+  return `<div class="card bilan" data-fold="bilan"><h2>📜 Bilan de la partie</h2>${words}${out}${lw ? `<h3>🪦 Dernières paroles</h3><ul>${lw}</ul>` : ''}</div>`;
 }
 function endView() {
   const v = S.winner === 'village';
 return `<div class="card center"><div class="emo">${v ? '🔨' : '🗣️'}</div>
     <h2 style="font-size:34px">${v ? 'Les Petits Faiseurs ont gagné !' : 'Les Grands Parleurs ont gagné !'}</h2>
     <p>${v ? 'Tous les Grands Parleurs ont été éliminés.' : 'Les Grands Parleurs sont désormais aussi nombreux que les Petits Faiseurs.'}</p></div>
-  <div class="card"><h2>Les rôles</h2><table>${S.players.map(p => `<tr><td><b>${esc(p.name)}</b></td>
+  <div class="card" data-fold="rolesfin" data-open="1"><h2>Les rôles</h2><table>${S.players.map(p => `<tr><td><b>${esc(p.name)}</b></td>
     <td><span class="tag ${ROLES[p.role].cls}">${ROLES[p.role].icon} ${ROLES[p.role].name}</span>${p.recruited ? ' <small class="mut">(recruté)</small>' : ''}</td>
     <td class="mut">${p.alive ? 'En vie' : 'Éliminé(e)'}</td></tr>`).join('')}</table></div>
   ${trophiesHtml()}${bilanHtml()}${scoresHtml(S.names)}
@@ -899,7 +921,7 @@ function timerTick() {
   T.rem--;
   const el = document.getElementById('tm');
   if (el) { el.textContent = fmt(T.rem); el.classList.toggle('over', T.rem <= 0); }
-  if (T.rem <= 0) { stopTimer(); beep(); if (S.phase === 'day' && !V.sec && !V.rules) render(); }
+  if (T.rem <= 0) { stopTimer(); beep(); if (S.phase === 'day') { S.dayOver = true; save(); } if (S.phase === 'day' && !V.sec && !V.rules) render(); }
 }
 
 /* ---------- actions ---------- */
@@ -1036,9 +1058,9 @@ const A = {
   dgAcc: id => { if (V.defi) { V.defi.acc = +id; render(); } },
   dgGo: () => { const D = V.defi, el = document.getElementById('dg'); if (!D || D.acc == null || !el || !el.value.trim()) return; V.defi = null; doDefi(D.by, D.acc, el.value); render(); },
   dgX: () => { V.defi = null; render(); },
-  toDay: () => { S.defiDone = []; S.defiMsg = null; S.phase = 'day'; drawDay(); save(); V = {}; stopTimer(); T.rem = S.card === 'express' ? 60 : dayDur(); render(); },
-  tset: s => { stopTimer(); T.rem = +s; render(); },
-  tadd: d => { T.rem = Math.max(0, T.rem + +d); render(); },
+  toDay: () => { S.defiDone = []; S.defiMsg = null; S.dayOver = false; S.phase = 'day'; drawDay(); save(); V = {}; stopTimer(); T.rem = S.card === 'express' ? 60 : dayDur(); render(); },
+  tset: s => { stopTimer(); T.rem = +s; S.dayOver = false; save(); render(); },
+  tadd: d => { T.rem = Math.max(0, T.rem + +d); if (T.rem > 0) S.dayOver = false; else { stopTimer(); S.dayOver = true; } save(); render(); },
   dayMin: d => { S.opts.dayMin = Math.min(30, Math.max(1, (S.opts.dayMin || 3) + +d)); save(); render(); },
   ttoggle: () => {
     if (!T.ctx) { try { T.ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { } }
@@ -1047,7 +1069,7 @@ const A = {
     render();
   },
   elim: () => {
-    const p = P(V.sel); if (!p) return;
+    const p = P(V.sel); if (!p || (S.phase === 'day' && slaqLocked())) return;
     ask(`Slaquer <b>${esc(p.name)}</b> du party ? Son rôle sera révélé à tous.`, 'Slaquer', () => {
       stopTimer(); S.lastElim = p.id; S.revengeHit = null;
       S.elimTicoune = p.role === 'ticoune' && !p.outed;
@@ -1057,7 +1079,8 @@ const A = {
       S.winner = checkWin(); S.phase = 'dayResult'; save(); V = {}; render();
     }, true);
   },
-  noElim: () => ask('Ne slaquer personne cette fois-ci ?', 'Confirmer', () => { stopTimer(); S.lastElim = null; S.revenge = null; S.revengeHit = null; S.elimTicoune = false; (S.log = S.log || []).push({ t: 'd', no: S.nightNo + 1, elim: null }); S.phase = 'dayResult'; save(); V = {}; render(); }),
+  tEnd: () => ask('Terminer le débat maintenant et passer au vote ?', 'Terminer', () => { stopTimer(); T.rem = 0; S.dayOver = true; save(); render(); }),
+  noElim: () => S.card !== 'neige' && slaqLocked() ? null : ask('Ne slaquer personne cette fois-ci ?', 'Confirmer', () => { stopTimer(); S.lastElim = null; S.revenge = null; S.revengeHit = null; S.elimTicoune = false; (S.log = S.log || []).push({ t: 'd', no: S.nightNo + 1, elim: null }); S.phase = 'dayResult'; save(); V = {}; render(); }),
   again: () => replay(S.names),
   emoPick: i => { V.emoFor = V.emoFor === +i ? null : +i; render(); },
   emoSet: e => { const nm = S.names[V.emoFor]; if (nm != null) { if (e) EMO[nm] = e; else delete EMO[nm]; try { localStorage.setItem(EMO_KEY, JSON.stringify(EMO)); } catch (x) { } } V.emoFor = null; render(); },
@@ -1320,7 +1343,7 @@ function renderClient() {
   if (h === lastClientHtml) return;
   lastClientHtml = h;
   const keepIn = [...$app.querySelectorAll('#lw,#dg')].map(i => [i.id, i.value, document.activeElement === i]);
-  $app.innerHTML = h;
+  $app.innerHTML = h; foldify($app);
   keepIn.forEach(([id, v, f]) => { const i = document.getElementById(id); if (i) { i.value = v; if (f) i.focus(); } });
   clientTimer();
   $app.classList.remove('enter');
