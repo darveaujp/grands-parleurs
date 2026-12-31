@@ -131,7 +131,7 @@ const RULES = {
     <ul>
       <li>Au réveil, tu découvres qui a été dévoré pendant la nuit.</li>
       <li>Débats avec les autres, observe les comportements et accuse les suspects.</li>
-      <li>Le village vote à main levée pour éliminer un joueur. Ta voix est ta seule arme !</li>
+      <li>Le village vote à main levée pour bannir un joueur. Ta voix est ta seule arme !</li>
     </ul>`
 };
 
@@ -154,7 +154,7 @@ const GENERAL_RULES = `
   <h3>☀️ Le jour</h3>
   <ul>
     <li>Le village se réveille et découvre la victime de la nuit.</li>
-    <li>Les joueurs débattent (un minuteur est disponible), puis votent à main levée. Le joueur le plus voté est éliminé et son rôle est révélé.</li>
+    <li>Les joueurs débattent (un minuteur est disponible), puis votent à main levée. Le joueur le plus voté est banni du village et son rôle est révélé.</li>
     <li>Les joueurs éliminés ne parlent plus et ne votent plus.</li>
   </ul>
   <h3>🏆 Fin de la partie</h3>
@@ -408,23 +408,25 @@ function morningView() {
 const fmt = s => `${Math.floor(Math.abs(s) / 60)}:${String(Math.abs(s) % 60).padStart(2, '0')}`;
 function dayView() {
   const a = alive(), sel = V.sel != null ? P(V.sel) : null;
-  return `<div class="phase">☀️ Jour ${S.nightNo} — Débat et vote</div>
+  return `<div class="phase">☀️ Jour ${S.nightNo} — Débat et bannissement</div>
+  <div class="card center"><p class="mut" style="margin-top:0">Un doute sur ton rôle ? Consulte-le en secret avec ton NIP.</p>
+    <button class="btn primary" data-a="myRole">🔒 Consulter mon rôle</button></div>
   <div class="card center"><h2>Minuteur du débat</h2>
     <div class="timer ${T.rem <= 0 ? 'over' : ''}" id="tm">${fmt(T.rem)}</div>
     <div class="row c">${[2, 3, 5].map(m => `<button class="btn small" data-a="tset" data-v="${m * 60}">${m} min</button>`).join('')}
       <button class="btn small primary" data-a="ttoggle">${T.run ? '⏸ Pause' : '▶︎ Démarrer'}</button></div></div>
-  <div class="card"><h2>Vote du village</h2>
-    <p class="mut">Débattez, puis votez à main levée. Touchez le joueur qui a reçu le plus de votes.</p>
+  <div class="card"><h2>⚖️ Bannir un joueur du village</h2>
+    <p class="mut">Tout le village (les joueurs encore en vie) débat, puis vote à main levée pour bannir le joueur qu'il soupçonne d'être un loup-garou. Touchez le joueur qui a reçu le plus de votes.</p>
     <div class="grid">${a.map(p => `<div class="pcard ${V.sel === p.id ? 'sel' : ''}" data-a="pick" data-v="${p.id}">${esc(p.name)}</div>`).join('')}</div>
-    <div class="row c" style="margin-top:18px"><button class="btn" data-a="noElim">Personne (égalité)</button>
-      <button class="btn danger" data-a="elim" ${sel ? '' : 'disabled'}>Éliminer ${sel ? esc(sel.name) : '…'}</button></div></div>`;
+    <div class="row c" style="margin-top:18px"><button class="btn" data-a="noElim">Ne bannir personne</button>
+      <button class="btn danger" data-a="elim" ${sel ? '' : 'disabled'}>Bannir ${sel ? esc(sel.name) : '…'}</button></div></div>`;
 }
 function dayResultView() {
   const e = S.lastElim != null ? P(S.lastElim) : null;
-  const body = e ? `<div style="font-size:70px">⚖️</div><p>Le village a décidé d'éliminer…</p><div class="big">${esc(e.name)}</div>
+  const body = e ? `<div style="font-size:70px">⚖️</div><p>Le village a décidé de bannir…</p><div class="big">${esc(e.name)}</div>
       <p>qui était <span class="tag ${ROLES[e.role].cls}">${ROLES[e.role].icon} ${ROLES[e.role].name}</span></p>
       <p class="mut">${e.role === 'loup' ? 'Bien joué, village !' : 'Oups… un innocent de moins.'}</p>`
-    : `<div style="font-size:70px">🤷</div><h2>Le village n'a éliminé personne aujourd'hui.</h2>`;
+    : `<div style="font-size:70px">🤷</div><h2>Le village n'a banni personne aujourd'hui.</h2>`;
   return `<div class="phase">☀️ Jour ${S.nightNo}</div><div class="card center">${body}
     <div style="margin-top:14px">${S.winner ? '<button class="btn primary" data-a="toEnd">Voir le résultat</button>' : '<button class="btn primary" data-a="startNight">🌙 La nuit tombe…</button>'}</div></div>`;
 }
@@ -539,11 +541,11 @@ const A = {
   },
   elim: () => {
     const p = P(V.sel); if (!p) return;
-    ask(`Éliminer <b>${esc(p.name)}</b> ? Son rôle sera révélé à tous.`, 'Éliminer', () => {
+    ask(`Bannir <b>${esc(p.name)}</b> du village ? Son rôle sera révélé à tous.`, 'Bannir', () => {
       stopTimer(); p.alive = false; S.lastElim = p.id; S.winner = checkWin(); S.phase = 'dayResult'; save(); V = {}; render();
     }, true);
   },
-  noElim: () => ask('Personne n\'est éliminé aujourd\'hui ?', 'Confirmer', () => { stopTimer(); S.lastElim = null; S.phase = 'dayResult'; save(); V = {}; render(); }),
+  noElim: () => ask('Ne bannir personne aujourd\'hui ?', 'Confirmer', () => { stopTimer(); S.lastElim = null; S.phase = 'dayResult'; save(); V = {}; render(); }),
   again: () => { S = freshState(S.names); S.numWolves = Math.max(1, Math.round(S.names.length / 4)); save(); V = {}; render(); },
   newGame: () => { S = freshState([]); save(); V = {}; render(); }
 };
