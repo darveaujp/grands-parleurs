@@ -116,6 +116,10 @@ body.night .progress i{border-color:var(--txt)}
 @keyframes deal{from{transform:translateY(30px) rotate(-4deg) scale(.95);opacity:0}to{transform:none;opacity:1}}
 @media (max-width:600px){#app{padding:16px 12px 40px}header{margin-bottom:16px}header h1{font-size:25px}header h1 .logo{width:40px;height:40px;font-size:21px}.btn.small{font-size:14px;padding:6px 10px;min-height:40px}.card{padding:18px 16px;border-radius:18px;box-shadow:4px 4px 0 var(--ink)}h2{font-size:23px}p{font-size:17px}.grid{grid-template-columns:repeat(2,1fr);gap:10px}.pcard{min-height:84px;font-size:17px;padding:12px 8px}.pcard .av{width:40px;height:40px;font-size:19px}.big{font-size:40px}.timer{font-size:76px}.role{padding:24px 18px 22px}.role .rname{font-size:36px}.role .ricon{width:90px;height:90px;font-size:48px}.key{height:68px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
+.bubble{background:#fff;color:#1b1530;border:3px solid var(--ink);border-radius:18px;padding:12px 16px;margin:14px auto 0;max-width:520px;font-size:21px;font-weight:800;box-shadow:4px 4px 0 var(--ink)}.bubble small{display:block;font-size:13px;font-weight:600;margin-top:6px;color:#555}
+.bilan h3{margin:16px 0 6px;font-size:19px}.bilan ul{margin:0;padding-left:22px}.bilan li{margin:4px 0;font-size:16px}
+th{text-align:left;font-size:14px;padding:6px 4px}
+.ring{background:var(--acc);color:#1b1530;border:3px solid var(--ink);border-radius:14px;padding:10px;font-weight:900;font-size:20px;text-align:center;margin-bottom:12px}
 </style>
 </head>
 <body>
@@ -144,6 +148,7 @@ const RULES = {
       <li>Si <b>un seul Grand Parleur</b> n'a pas placé son mot, <b>personne n'est réduit au silence</b> pendant cette panne-là !</li>
       <li>Un Grand Parleur qui a placé ses 3 mots a un <b>free pass</b> pour le reste de la partie.</li>
       <li>Pendant la panne, sur l'appareil, tu indiques honnêtement les mots que tu as placés.</li>
+      <li>Attention aux <b>défis</b> : si un joueur t'accuse en nommant un de tes mots, ta clique ne pourra rien faire pendant la panne suivante. Tu peux toi aussi lancer un défi pour avoir l'air innocent, mais il sera toujours raté.</li>
       <li>Pendant le tour de table, tu vois les votes déjà faits par ta clique. En cas de désaccord, le joueur le plus visé est réduit au silence (au hasard en cas d'égalité).</li>
     </ul>
     <h3>🤝 Le recrutement</h3>
@@ -182,6 +187,7 @@ const RULES = {
       <li>Quand le courant revient, tu découvres qui a été réduit au silence pendant la panne.</li>
       <li>Débats avec les autres, observe les comportements et accuse les suspects.</li>
       <li><b>Ouvre grand les oreilles :</b> les Grands Parleurs doivent glisser des mots farfelus dans la conversation pour pouvoir faire taire quelqu'un pendant la panne de courant. Un mot bizarre ? C'est peut-être un Grand Parleur !</li>
+      <li>🕵️ <b>Défi de mot :</b> une fois par placotage, tu peux accuser en secret un joueur en écrivant le mot farfelu que tu l'as entendu placer. Bon joueur et bon mot ? Les Grands Parleurs ne pourront rien faire pendant la prochaine panne !</li>
       <li>Le party vote à main levée pour <b>slaquer</b> un joueur. Ta voix est ta seule arme !</li>
     </ul>`
 };
@@ -201,6 +207,7 @@ const GENERAL_RULES = `
     <li>Pour faire taire quelqu'un la panne n°1, chaque Grand Parleur en vie doit avoir placé au moins 1 mot ; la panne n°2, 2 mots ; la panne n°3, 3 mots. Un Grand Parleur qui a placé ses 3 mots a un free pass pour le reste de la partie.</li>
     <li>Si un seul Grand Parleur n'a pas réussi, <b>personne n'est réduit au silence</b> pendant cette panne-là.</li>
     <li>Les Grands Parleurs déclarent eux-mêmes, en secret et sur l'honneur, les mots qu'ils ont placés.</li>
+    <li>🕵️ <b>Défi de mot :</b> pendant le placotage, chaque joueur peut lancer un défi (1 par placotage). Il accuse en secret un joueur et écrit le mot farfelu qu'il l'a entendu placer. Si ce joueur est bien un Grand Parleur et que c'est un de ses mots, le défi est réussi : ce mot compte comme placé, mais <b>les Grands Parleurs ne pourront rien faire</b> pendant la panne suivante. Sinon, le défi est raté.</li>
   </ul>
   <h3>🔌 La panne de courant</h3>
   <ul>
@@ -257,7 +264,7 @@ const WORDS_PER_WOLF = 3;
 const wordsNeeded = n => Math.min(n, WORDS_PER_WOLF);
 const wolfReady = (w, n) => (w.used || []).length >= wordsNeeded(n - (w.joined || 0));
 const RECRUIT_MIN_ALIVE = 6;
-const canRecruit = p => p.role === 'loup' && !S.recruitUsed && !S.recruit && wolves().filter(w => w.alive).length === 1 && alive().length >= RECRUIT_MIN_ALIVE;
+const canRecruit = p => p.role === 'loup' && !(S.night && S.night.blocked) && !S.recruitUsed && !S.recruit && wolves().filter(w => w.alive).length === 1 && alive().length >= RECRUIT_MIN_ALIVE;
 
 /* ---------- état ---------- */
 const SPECIAL = {
@@ -278,6 +285,13 @@ for (const [k, r] of Object.entries(SPECIAL)) {
   ROLES[k] = { name: r.name, icon: r.icon, cls: 'spec' };
   RULES[k] = `<h3>✨ Ton pouvoir spécial</h3><ul>${r.power}</ul><p class="mut">Tu fais partie des <b>Petits Faiseurs</b>.</p>` + RULES.villageois;
 }
+const pickOne = a => a[rnd(a.length)];
+const Q_OUT = ['Hydro-Québec a encore frappé !', 'Oups ! Mononcle a branché la bouilloire pis le grille-pain en même temps !', 'Tabarouette, les plombs ont sauté !', 'Le verglas a eu raison des fils électriques !', 'Quelqu\'un s\'est enfargé dans la rallonge !', 'Ayoye, un écureuil a gossé le fil électrique !'];
+const Q_BACK = ['Merci aux monteurs de lignes !', 'Hydro a réparé ça en criant ciseaux !', 'Quelqu\'un a enfin trouvé le panneau électrique !', 'Matante a remonté le disjoncteur !'];
+const Q_SILENCE = ['s\'est fait clouer le bec', 'a été réduit au silence', 'ne placotera plus jamais', 'a perdu la parole pour de bon'];
+const Q_NONE = ['Personne n\'a été réduit au silence. Mystère et boule de gomme !', 'Tout le monde est encore là. Coudonc !', 'Personne n\'a perdu la parole. Ouf !'];
+const Q_SLAQ = ['Bye bye !', 'Ciao bye !', 'La porte est par là !', 'Bon retour à la maison !'];
+const roleSeen = p => p.pin && p.looked !== false;
 const tagOf = p => `<span class="tag ${ROLES[p.role].cls}">${ROLES[p.role].icon} ${ROLES[p.role].name}</span>`;
 
 let S = load() || freshState([]);
@@ -330,7 +344,9 @@ function render() {
   else h += ({ setup: setupView, distribution: distView, night: nightView, morning: morningView, day: dayView, dayResult: dayResultView, end: endView })[S.phase]();
   if (V.modal) h += `<div class="modal"><div class="card center"><p>${V.modal.text}</p>
     <div class="row c" style="margin-top:16px"><button class="btn" data-a="modalNo">Annuler</button><button class="btn ${V.modal.danger ? 'danger' : 'primary'}" data-a="modalYes">${V.modal.ok}</button></div></div></div>`;
+  const keepIn = [...$app.querySelectorAll('#lw,#dg')].map(i => [i.id, i.value, document.activeElement === i]);
   $app.innerHTML = h;
+  keepIn.forEach(([id, v, f]) => { const i = document.getElementById(id); if (i) { i.value = v; if (f) i.focus(); } });
   const key = [S.phase, V.rules, V.sec && (['create', 'confirm', 'enter'].includes(V.sec.step) ? 'pin' : V.sec.step), V.nstep === 'pin' ? 'pass' : V.nstep, S.night && S.night.cur, V.revealed, V.done, V.ult, S.revenge].join('|');
   if (key !== lastKey) { lastKey = key; $app.classList.remove('enter'); void $app.offsetWidth; $app.classList.add('enter'); } else $app.classList.remove('enter');
   afterRender();
@@ -353,7 +369,7 @@ function afterRender() {
   clearInterval(tick); tick = null;
   if (V.until && !V.modal) { tickCountdown(); tick = setInterval(tickCountdown, 250); }
   if (S.phase === 'night' && V.nstep === 'act' && !V.sec && !V.rules && !V.modal) { updConfirm(); tick = setInterval(updConfirm, 250); }
-  document.querySelectorAll('.pcard[data-a=who],.pcard[data-a=secPick],.pcard[data-a=pick],.pcard[data-a=nWho],.pcard[data-a=rWho]').forEach(el => { const p = P(+el.dataset.v); if (p) { const [bg, fg] = avPair(p.id); el.style.setProperty('--pc', bg); el.style.setProperty('--pt', fg); el.insertAdjacentHTML('afterbegin', avHtml(p.name, p.id)); } });
+  document.querySelectorAll('.pcard[data-a=who],.pcard[data-a=secPick],.pcard[data-a=pick],.pcard[data-a=nWho],.pcard[data-a=rWho],.pcard[data-a=dgWho],.pcard[data-a=dgAcc]').forEach(el => { const p = P(+el.dataset.v); if (p) { const [bg, fg] = avPair(p.id); el.style.setProperty('--pc', bg); el.style.setProperty('--pt', fg); el.insertAdjacentHTML('afterbegin', avHtml(p.name, p.id)); } });
   if (V.focus) { const nm = document.getElementById('nm'); if (nm) nm.focus(); V.focus = false; }
 }
 
@@ -390,7 +406,44 @@ function setupView() {
     <div class="grid">${Object.entries(SPECIAL).map(([k, r]) => `<div class="pcard ${S.opts[k] ? 'sel' : ''}" data-a="opt" data-v="${k}">${r.icon} ${r.name}<small>${S.opts[k] ? '✓ Activé' : 'Désactivé'}</small></div>`).join('')}</div></div>
   <div class="card center"><p style="margin:0">🤫 Le nombre de Grands Parleurs est choisi automatiquement selon le nombre de joueurs, et il reste <b>secret</b>.</p>
     <p class="mut">${n >= 3 ? `${n} joueurs : c'est parti !` : 'Il faut au moins 3 joueurs (6 ou plus, c\'est encore mieux).'}</p></div>
-  <button class="btn primary block" data-a="deal" ${ok ? '' : 'disabled'}>🎲 Distribuer les rôles au hasard</button>`;
+  <button class="btn primary block" data-a="deal" ${ok ? '' : 'disabled'}>🎲 Distribuer les rôles au hasard</button>
+  <div style="margin-top:20px">${scoresHtml(null, true)}</div>`;
+}
+const normW = w => String(w).trim().replace(/^s['’]/i, '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
+const canDefi = id => S.phase === 'day' && !!P(id) && P(id).alive && !(S.defiDone || []).includes(id);
+function doDefi(by, acc, word) {
+  const a = P(acc); if (!canDefi(by) || !a || !a.alive || acc === by || !normW(word)) return;
+  const w = P(by).role !== 'loup' && a.role === 'loup' ? (a.words || []).find(x => normW(x) === normW(word)) : null;
+  (S.defiDone = S.defiDone || []).push(by);
+  if (w) { S.blocked = true; if (!(a.used || []).includes(w)) a.used = (a.used || []).concat(w); }
+  (S.log = S.log || []).push({ t: 'c', by, acc, word: String(word).trim().slice(0, 40), ok: !!w });
+  S.defiMsg = w ? 'ok' : 'ko';
+  speak(w ? 'Défi réussi ! Les Grands Parleurs ne pourront rien faire pendant la prochaine panne.' : 'Défi raté !');
+  save();
+}
+const defiBanner = () => S.defiMsg ? `<div class="ring">${S.defiMsg === 'ok' ? '🕵️ Défi réussi ! Les Grands Parleurs ne pourront rien faire pendant la prochaine panne.' : '🕵️ Défi raté !'}</div>` : '';
+function defiForm(by, acc, aAcc, aGo, aX) {
+  return `<div class="card center"><h2>🕵️ Défi de mot</h2><p>${esc(P(by).name)}, qui accuses-tu d'être un Grand Parleur ?</p></div>
+    <div class="grid">${alive().filter(x => x.id !== by).map(x => `<div class="pcard ${acc === x.id ? 'sel' : ''}" data-a="${aAcc}" data-v="${x.id}">${esc(x.name)}</div>`).join('')}</div>
+    <div class="card" style="margin-top:14px"><p>Quel mot farfelu l'as-tu entendu placer ?</p>
+    <input id="dg" type="text" maxlength="40" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Le mot entendu">
+    <p class="mut">Il faut le bon joueur <b>et</b> un de ses mots. Un seul défi par placotage !</p>
+    <div class="row c" style="margin-top:12px"><button class="btn" data-a="${aX}">Annuler</button><button class="btn danger" data-a="${aGo}" ${acc == null ? 'disabled' : ''}>Lancer le défi</button></div></div>`;
+}
+function defiView() {
+  const D = V.defi, hdr = `<div class="phase">Placotage n°${S.nightNo + 1} — Défi de mot</div>`;
+  if (D.step === 'who') return hdr + `<div class="card center"><h2>🕵️ Qui lance le défi ?</h2><p class="mut">Touche ton nom, puis entre ton NIP à l'abri des regards.</p></div>
+    <div class="grid">${alive().filter(p => canDefi(p.id)).map(p => `<div class="pcard" data-a="dgWho" data-v="${p.id}">${esc(p.name)}</div>`).join('')}</div>
+    <div style="margin-top:16px"><button class="btn block" data-a="dgX">Retour</button></div>`;
+  if (D.step === 'pin') return hdr + pinPad(esc(P(D.by).name), 'Entre ton NIP à l\'abri des regards.');
+  return hdr + defiForm(D.by, D.acc, 'dgAcc', 'dgGo', 'dgX');
+}
+function replay(names) {
+  const keep = {};
+  S.players.forEach(p => { keep[p.name] = { pin: p.pin, token: S.tokens && S.tokens[p.id] }; });
+  NET.conns.forEach(c => { if (c.pid != null && P(c.pid)) c.name = P(c.pid).name; c.pid = null; c.last = ''; });
+  Object.keys(RV).forEach(k => delete RV[k]);
+  stopTimer(); S = freshState(names, S.opts); S.keep = keep; save(); V = {}; render();
 }
 function addName() {
   const el = document.getElementById('nm'); const name = el.value.trim().replace(/\s+/g, ' ');
@@ -403,11 +456,11 @@ function addName() {
 
 /* ---------- distribution ---------- */
 function distView() {
-  const left = S.players.filter(p => !p.pin).length;
+  const left = S.players.filter(p => !roleSeen(p)).length;
   return `<div class="card center"><h2>Découverte des rôles</h2>
     <p>Chaque joueur, à son tour, prend l'appareil, touche son nom, choisit un <b>NIP secret à 4 chiffres</b> et découvre son rôle.</p>
-    <p class="mut">Retiens bien ton NIP : il te permettra de revoir ton rôle, et de faire ton choix à chaque panne de courant.</p></div>
-  <div class="grid">${S.players.map(p => `<div class="pcard ${p.pin ? 'ok' : ''}" data-a="who" data-v="${p.id}">${esc(p.name)}<small>${p.pin ? '✓ Rôle découvert' : 'Touche pour découvrir'}</small></div>`).join('')}</div>
+    <p class="mut">Retiens bien ton NIP : il te permettra de revoir ton rôle, et de faire ton choix à chaque panne de courant.${S.players.some(p => p.pin) ? ' Ceux qui avaient déjà un NIP le gardent.' : ''}</p></div>
+  <div class="grid">${S.players.map(p => `<div class="pcard ${roleSeen(p) ? 'ok' : ''}" data-a="who" data-v="${p.id}">${esc(p.name)}<small>${roleSeen(p) ? '✓ Rôle découvert' : isLinked(p.id) ? '📱 sur son appareil' : 'Touche pour découvrir'}</small></div>`).join('')}</div>
   <div style="margin-top:20px"><button class="btn primary block" data-a="startGame" ${left ? 'disabled' : ''}>${left ? `En attente de ${pl(left, 'joueur', 'joueurs')}…` : '💬 Que le placotage commence !'}</button></div>`;
 }
 
@@ -435,6 +488,7 @@ function secPin(b) {
   } else if (s.step === 'enter') {
     if (b === p.pin) s.step = 'role'; else V.err = 'NIP incorrect.';
   }
+  if (s.step === 'role' && S.phase === 'distribution' && p.looked === false) { p.looked = true; save(); }
   render();
 }
 const MAX_SWAPS = 3;
@@ -476,7 +530,7 @@ function speak(t) {
 }
 function countdown(ms, onDone) { V.until = Date.now() + ms; V.onDone = onDone; }
 function startNight() {
-  S.nightNo++; S.phase = 'night'; S.night = { stage: 'eyes', cur: null, passed: [], order: alive().map(p => p.id), votes: {} };
+  S.nightNo++; S.phase = 'night'; S.night = { stage: 'eyes', cur: null, passed: [], order: alive().map(p => p.id), votes: {}, blocked: !!S.blocked }; S.blocked = false;
   save(); V = { nstep: 'intro' }; stopTimer(); render();
 }
 function nightView() {
@@ -490,7 +544,7 @@ function nightView() {
     <p class="mut">Temps de concertation des Grands Parleurs :</p>
     <div class="row c">${[30, 45, 60, 90].map(x => `<button class="btn small ${x === cs ? 'primary' : ''}" data-a="nDur" data-v="${x}">${x} s</button>`).join('')}</div>
     <button class="btn primary" data-a="nSleep" style="margin-top:20px">🔌 Panne de courant !</button></div>`;
-  if (step === 'sleep') return hdr + `<div class="card center"><div class="emo">😴</div><h2>Panne de courant au party !</h2><p>Tout le monde ferme les yeux.</p>${ct}</div>`;
+  if (step === 'sleep') return hdr + `<div class="card center"><div class="emo">😴</div>${V.quip ? `<p class="mut">${esc(V.quip)}</p>` : ''}<h2>Panne de courant au party !</h2><p>Tout le monde ferme les yeux.</p>${ct}</div>`;
   if (step === 'consult') return hdr + `<div class="card center"><div class="emo">🗣️</div><h2 style="font-size:30px">Grands Parleurs, ouvrez les yeux</h2>
     <p>Reconnaissez-vous et choisissez votre victime <b>en silence, en la pointant du doigt</b>.</p><p class="mut">Ne touchez pas l'appareil.</p>${ct}</div>`;
   if (step === 'wolfSleep') return hdr + `<div class="card center"><div class="emo">😴</div><h2>Grands Parleurs, fermez les yeux…</h2>${ct}</div>`;
@@ -506,6 +560,7 @@ function nightView() {
   return hdr + actView(p);
 }
 function cliqueVotes(p) {
+  if (S.night.blocked) return `🕵️ Un défi a été réussi : ta clique ne peut faire taire personne pendant cette panne. Fais quand même un choix pour camoufler ton tour.<br>`;
   const others = wolves().filter(w => w.alive && w.id !== p.id);
   if (!others.length) return '';
   const v = others.filter(w => S.night.votes[w.id] != null).map(w => `<b>${esc(w.name)}</b> a choisi <b>${esc(P(S.night.votes[w.id]).name)}</b>`);
@@ -582,12 +637,15 @@ function resolveNight() {
   const top = keys.filter(k => tally[k] === max);
   const ready = wolves().filter(w => w.alive).every(w => wolfReady(w, S.nightNo));
   let victim = ready && top.length ? +top[rnd(top.length)] : null;
+  if (N.blocked) victim = null;
+  const why = N.blocked ? 'defi' : !ready ? 'mots' : victim != null && victim === N.protect ? 'grandmere' : N.rec ? 'recrue' : null;
   if (victim != null && victim === N.protect) victim = null;
   const R = S.recruit;
   if (R && R.night < S.nightNo) { if (R.answered === 'non' && P(R.target).alive) victim = R.target; S.recruit = null; }
   S.lastProtect = N.protect != null ? N.protect : null;
   if (victim != null) P(victim).alive = false;
   S.revenge = victim != null && P(victim).role === 'beaufrere' ? victim : null; S.revengeHit = null;
+  (S.log = S.log || []).push({ t: 'n', no: S.nightNo, votes: { ...N.votes }, sus: { ...(N.sus || {}) }, protect: N.protect, peeks: N.peeks || {}, placed: N.placed || {}, rec: N.rec || null, ult: N.ult || null, why, victim, role: victim != null ? P(victim).role : null });
   const st = {};
   Object.values(N.sus || {}).forEach(t => { if (P(t).alive) st[t] = (st[t] || 0) + 1; });
   const sm = Math.max(0, ...Object.values(st));
@@ -618,7 +676,7 @@ function morningView() {
     <p>Pendant la panne, les Grands Parleurs ont fait taire…</p><div class="big">${esc(v.name)}</div>
     <p>qui était <span class="tag ${ROLES[v.role].cls}">${ROLES[v.role].icon} ${ROLES[v.role].name}</span></p>
     <p class="mut">${esc(v.name)} est éliminé(e) : à partir de maintenant, silence !</p>
-    ${revengeHtml()}
+    ${lwHtml(v.id)}${revengeHtml()}
     ${S.winner || S.revenge != null ? '' : suspectsHtml()}
     <div style="margin-top:14px">${S.revenge != null ? '' : S.winner ? '<button class="btn primary" data-a="toEnd">Voir le résultat</button>' : '<button class="btn primary" data-a="toDay">Commencer le débat</button>'}</div></div>`;
 }
@@ -630,7 +688,7 @@ function revengeHtml() {
       <div class="grid">${alive().map(t => `<div class="pcard ${V.sel === t.id ? 'sel' : ''}" data-a="pick" data-v="${t.id}">${esc(t.name)}</div>`).join('')}</div>
       <div style="margin-top:14px"><button class="btn danger block" data-a="revenge" ${sel ? '' : 'disabled'}>Slaquer ${sel ? esc(sel.name) : '…'}</button></div></div>`;
   }
-  if (S.revengeHit != null) { const t = P(S.revengeHit); return `<div class="card center" style="margin:14px 0 0">😤 Le Beau-frère chialeux a slaqué <b>${esc(t.name)}</b>, qui était ${tagOf(t)}</div>`; }
+  if (S.revengeHit != null) { const t = P(S.revengeHit); return `<div class="card center" style="margin:14px 0 0">😤 Le Beau-frère chialeux a slaqué <b>${esc(t.name)}</b>, qui était ${tagOf(t)}${lwHtml(t.id)}</div>`; }
   return '';
 }
 function suspectsHtml() {
@@ -642,11 +700,14 @@ function suspectsHtml() {
 }
 const fmt = s => `${Math.floor(Math.abs(s) / 60)}:${String(Math.abs(s) % 60).padStart(2, '0')}`;
 function dayView() {
+  if (V.defi) return defiView();
   const a = alive(), sel = V.sel != null ? P(V.sel) : null;
   return `<div class="phase">Placotage n°${S.nightNo + 1} — Débat et vote</div>
   ${S.nightNo ? suspectsHtml() : `<div class="card center"><h2 style="margin-top:0">💬 Premier placotage</h2><p style="margin:0">Pas encore de victime. Grands Parleurs, c'est le moment de placer votre premier mot farfelu dans la conversation… Petits Faiseurs, ouvrez grand les oreilles !</p></div>`}
   <div class="card center"><p class="mut" style="margin-top:0">Un doute sur ton rôle ? Consulte-le en secret avec ton NIP.</p>
     <button class="btn primary" data-a="myRole">🔒 Consulter mon rôle</button></div>
+  ${defiBanner()}<div class="card center"><h2>🕵️ Défi de mot</h2><p class="mut">Tu as entendu un joueur placer un mot farfelu ? Accuse-le en secret avec ce mot. Un défi par joueur par placotage.</p>
+    <button class="btn" data-a="defi">🕵️ Lancer un défi</button></div>
   <div class="card center"><h2>Minuteur du débat</h2>
     <div class="timer ${T.rem <= 0 ? 'over' : ''}" id="tm">${fmt(T.rem)}</div>
     <div class="row c">${[2, 3, 5].map(m => `<button class="btn small" data-a="tset" data-v="${m * 60}">${m} min</button>`).join('')}
@@ -663,10 +724,69 @@ function dayResultView() {
       <p>mais c'est le ${tagOf(e)} !</p><p class="mut">${esc(e.name)} reste dans le party, mais ne peut plus voter.</p>`
     : e ? `<div class="emo">⚖️</div><p>Le party a décidé de slaquer…</p><div class="big">${esc(e.name)}</div>
       <p>qui était <span class="tag ${ROLES[e.role].cls}">${ROLES[e.role].icon} ${ROLES[e.role].name}</span></p>
-      <p class="mut">${e.role === 'loup' ? 'Bien joué, le party !' : 'Oups… un innocent de moins.'}</p>`
+      <p class="mut">${e.role === 'loup' ? 'Bien joué, le party !' : 'Oups… un innocent de moins.'}</p>${lwHtml(e.id)}`
     : `<div class="emo">🤷</div><h2>Le party n'a slaqué personne cette fois-ci.</h2>`;
   return `<div class="phase">Placotage n°${S.nightNo + 1}</div><div class="card center">${body}${revengeHtml()}
     <div style="margin-top:14px">${S.revenge != null ? '' : S.winner ? '<button class="btn primary" data-a="toEnd">Voir le résultat</button>' : '<button class="btn primary" data-a="startNight">🔌 Vers la panne de courant…</button>'}</div></div>`;
+}
+const SCORE_KEY = 'grands-parleurs-scores';
+function loadScores() { try { return JSON.parse(localStorage.getItem(SCORE_KEY)) || {}; } catch (e) { return {}; } }
+function recordScores() {
+  if (S.scored || !S.winner) return; S.scored = true;
+  const sc = loadScores();
+  S.players.forEach(p => { const r = sc[p.name] || (sc[p.name] = { g: 0, w: 0, gp: 0, gpw: 0 }), gp = p.role === 'loup', win = (S.winner === 'loups') === gp;
+    r.g++; if (win) r.w++; if (gp) { r.gp++; if (win) r.gpw++; } });
+  try { localStorage.setItem(SCORE_KEY, JSON.stringify(sc)); } catch (e) { }
+}
+function scoresHtml(names, clear) {
+  const list = Object.entries(loadScores()).filter(([n]) => !names || names.includes(n)).sort((a, b) => b[1].w - a[1].w || a[1].g - b[1].g || a[0].localeCompare(b[0]));
+  if (!list.length) return '';
+  const medal = w => { const ws = [...new Set(list.map(x => x[1].w))].filter(x => x > 0); const k = ws.indexOf(w); return ['🥇 ', '🥈 ', '🥉 '][k] || ''; };
+  return `<div class="card"><h2>🏆 Tableau des scores</h2><table><tr><th>Joueur</th><th>Victoires</th><th>Parties</th><th>🗣️ Victoires en Grand Parleur</th></tr>
+    ${list.map(([n, r]) => `<tr><td>${medal(r.w)}<b>${esc(n)}</b></td><td>${r.w}</td><td>${r.g}</td><td>${r.gpw} sur ${r.gp}</td></tr>`).join('')}</table>
+    ${clear ? '<div style="margin-top:12px"><button class="btn small" data-a="clearScores">Effacer les scores</button></div>' : ''}</div>`;
+}
+const canLw = id => id != null && ((S.phase === 'morning' && V.revealed && (id === S.lastVictim || id === S.revengeHit)) || (S.phase === 'dayResult' && ((id === S.lastElim && !S.elimTicoune) || id === S.revengeHit)));
+function setLw(id, txt) {
+  txt = String(txt || '').trim().replace(/\s+/g, ' ').slice(0, 120);
+  if (!txt || !canLw(id) || (S.lw || {})[id]) { render(); return; }
+  (S.lw = S.lw || {})[id] = txt; speak(`Dernières paroles de ${P(id).name} : ${txt}`); save(); render();
+}
+function lwHtml(id) {
+  if (id == null || !canLw(id)) return '';
+  const p = P(id), t = (S.lw || {})[id];
+  if (t) return `<div class="bubble">« ${esc(t)} »<small>— dernières paroles de ${esc(p.name)}</small></div>`;
+  if (V.lwFor !== id) return `<div style="margin-top:14px"><button class="btn small" data-a="lwOpen" data-v="${id}">🪦 Dernières paroles de ${esc(p.name)}</button>${isLinked(id) ? `<p class="mut">${esc(p.name)} peut aussi les écrire sur son appareil.</p>` : ''}</div>`;
+  return `<div class="card" style="margin:14px 0 0"><p>${esc(p.name)}, écris tes dernières paroles :</p><div class="row"><input id="lw" type="text" maxlength="120" placeholder="Un dernier mot pour le party…" autocomplete="off"><button class="btn primary" data-a="lwSave" data-v="${id}">Dire</button></div>
+    <div style="margin-top:10px"><button class="btn small" data-a="lwOpen" data-v="">Annuler</button></div></div>`;
+}
+function bilanHtml() {
+  const nm = id => `<b>${esc(P(id).name)}</b>`, tg = r => `${ROLES[r].icon} ${ROLES[r].name}`;
+  const WHY = { mots: 'les Grands Parleurs n\'avaient pas tous placé leurs mots', grandmere: 'la Grand-Mère veillait', recrue: 'recrutement en cours', defi: 'un défi avait été réussi' };
+  let pend = [];
+  const flush = () => { const h = pend.length ? `<ul>${pend.map(x => `<li>${x}</li>`).join('')}</ul>` : ''; pend = []; return h; };
+  const out = (S.log || []).map(e => {
+    if (e.t === 'n') {
+      const li = [];
+      Object.entries(e.votes).forEach(([w, t]) => li.push(`🗣️ ${nm(+w)} a visé ${nm(t)}`));
+      if (e.rec) li.push(`🤝 ${nm(e.rec.by)} a tenté de recruter ${nm(e.rec.target)}`);
+      if (e.ult) li.push(`🤝 ${nm(e.ult.id)} a ${e.ult.ans === 'oui' ? 'accepté' : 'refusé'} l'ultimatum`);
+      Object.entries(e.placed).forEach(([w, ws]) => li.push(`💬 ${nm(+w)} a placé ${ws.map(x => `« ${esc(x)} »`).join(', ')}`));
+      if (e.protect != null) li.push(`👵 La Grand-Mère a protégé ${nm(e.protect)}`);
+      Object.entries(e.peeks).forEach(([m, t]) => li.push(`🔍 ${nm(+m)} a espionné ${nm(t)}`));
+      Object.entries(e.sus).forEach(([a, t]) => li.push(`🔎 ${nm(+a)} soupçonnait ${nm(t)}`));
+      li.push(e.victim != null ? `💀 ${nm(e.victim)} (${tg(e.role)}) a été réduit au silence` : `😅 Personne n'a été réduit au silence${WHY[e.why] ? ` : ${WHY[e.why]}` : ''}`);
+      return `<h3>🔌 Panne n°${e.no}</h3><ul>${li.map(x => `<li>${x}</li>`).join('')}</ul>`;
+    }
+    if (e.t === 'd') return `<h3>💬 Placotage n°${e.no}</h3>${flush()}<ul><li>${e.elim == null ? 'Le party n\'a slaqué personne.' : e.tic ? `🤪 Le party a voulu slaquer ${nm(e.elim)}, mais c'était le Ti-Coune.` : `⚖️ Le party a slaqué ${nm(e.elim)} (${tg(e.role)}).`}</li></ul>`;
+    if (e.t === 'r') return `<ul><li>😤 ${nm(e.by)} a slaqué ${nm(e.hit)} (${tg(e.role)}) en partant.</li></ul>`;
+    if (e.t === 'c') pend.push(`🕵️ ${nm(e.by)} a accusé ${nm(e.acc)} avec « ${esc(e.word)} » : défi ${e.ok ? 'réussi !' : 'raté.'}`);
+    return '';
+  }).join('') + (pend.length ? `<h3>💬 Dernier placotage</h3>${flush()}` : '');
+  const gp = S.players.filter(p => p.words);
+  const words = gp.length ? `<h3>🗣️ Les mots des Grands Parleurs</h3><ul>${gp.map(p => `<li>${nm(p.id)} : ${p.words.map(w => (p.used || []).includes(w) ? `${esc(w)} ✅` : `<span class="mut">${esc(w)}</span>`).join(' · ')}</li>`).join('')}</ul>` : '';
+  const lw = Object.entries(S.lw || {}).map(([id, t]) => `<li>${nm(+id)} : « ${esc(t)} »</li>`).join('');
+  return `<div class="card bilan"><h2>📜 Bilan de la partie</h2>${words}${out}${lw ? `<h3>🪦 Dernières paroles</h3><ul>${lw}</ul>` : ''}</div>`;
 }
 function endView() {
   const v = S.winner === 'village';
@@ -676,6 +796,7 @@ return `<div class="card center"><div class="emo">${v ? '🔨' : '🗣️'}</div
   <div class="card"><h2>Les rôles</h2><table>${S.players.map(p => `<tr><td><b>${esc(p.name)}</b></td>
     <td><span class="tag ${ROLES[p.role].cls}">${ROLES[p.role].icon} ${ROLES[p.role].name}</span>${p.recruited ? ' <small class="mut">(recruté)</small>' : ''}</td>
     <td class="mut">${p.alive ? 'En vie' : 'Éliminé(e)'}</td></tr>`).join('')}</table></div>
+  ${bilanHtml()}${scoresHtml(S.names)}
   <div class="row c"><button class="btn primary" data-a="again">🔁 Rejouer avec les mêmes joueurs</button><button class="btn" data-a="newGame">Nouvelle partie</button></div>`;
 }
 
@@ -703,14 +824,19 @@ const A = {
   modalYes: () => { const m = V.modal; V.modal = null; m.onOk(); },
   rules: () => { V.rules = true; render(); },
   closeRules: () => { V.rules = false; render(); },
-  reset: () => ask('Abandonner la partie en cours et revenir à la configuration ?', 'Abandonner', () => { stopTimer(); S = freshState(S.names, S.opts); save(); V = {}; render(); }, true),
+  reset: () => ask('Abandonner la partie en cours et revenir à la configuration ?', 'Abandonner', () => replay(S.names), true),
   up: i => { i = +i; [S.names[i - 1], S.names[i]] = [S.names[i], S.names[i - 1]]; save(); render(); },
   rm: i => { S.names.splice(+i, 1); save(); render(); },
   deal: () => {
     const wolfIdx = new Set(shuffle(S.names.map((_, i) => i)).slice(0, wolfCount(S.names.length)));
     const pool = shuffle(WORDS.slice());
+    const K = S.keep || {};
     S.tokens = {};
-    S.players = S.names.map((name, i) => ({ id: i, name, role: wolfIdx.has(i) ? 'loup' : 'villageois', pin: null, alive: true }));
+    S.players = S.names.map((name, i) => ({ id: i, name, role: wolfIdx.has(i) ? 'loup' : 'villageois', pin: (K[name] && K[name].pin) || null, alive: true, looked: false }));
+    S.names.forEach((n, i) => { if (K[n] && K[n].token) S.tokens[i] = K[n].token; });
+    NET.conns.forEach(c => { if (c.name == null) return; const i = S.names.indexOf(c.name); c.name = null;
+      if (i >= 0 && S.tokens[i]) { c.pid = i; c.token = S.tokens[i]; c.last = ''; try { c.conn.send({ t: 'id', pid: i, token: c.token, room: NET.room }); } catch (e) { } } });
+    delete S.keep; S.log = []; S.lw = {}; S.scored = false;
     S.players.filter(p => p.role === 'loup').forEach(p => { p.words = pool.splice(0, WORDS_PER_WOLF); p.used = []; });
     const others = shuffle(S.players.filter(p => p.role !== 'loup'));
     Object.keys(SPECIAL).filter(k => S.opts[k]).forEach(k => { const p = others.shift(); if (p) p.role = k; });
@@ -740,7 +866,8 @@ const A = {
   nDur: x => { S.consultS = +x; save(); render(); },
   nSleep: () => {
     const cs = S.consultS || 45;
-    speak('Panne de courant au party ! Tout le monde ferme les yeux.');
+    V.quip = pickOne(Q_OUT);
+    speak(V.quip + ' Panne de courant au party ! Tout le monde ferme les yeux.');
     V.nstep = 'sleep';
     countdown(CLOSE_EYES_MS, () => {
       V.nstep = 'consult';
@@ -752,7 +879,7 @@ const A = {
         countdown(WOLF_SLEEP_MS, () => {
           S.night.stage = 'pass'; save();
           V = { nstep: 'pass' };
-          speak('Le courant revient ! Tout le monde ouvre les yeux. Chacun va maintenant à l\'appareil, à son tour, dans n\'importe quel ordre.');
+          speak(pickOne(Q_BACK) + ' Le courant revient ! Tout le monde ouvre les yeux. Chacun va maintenant à l\'appareil, à son tour, dans n\'importe quel ordre.');
           render();
         });
         render();
@@ -774,9 +901,10 @@ const A = {
     const N = S.night, p = P(N.cur);
     if (p.role === 'loup' && P(V.sel).role === 'loup') { V.err = 'Ce joueur fait partie de ta clique. Choisis un Petit Faiseur.'; V.sel = null; render(); return; }
     if (V.ans == null) return;
-    if (p.role === 'loup') { if (V.mode === 'recruit' && canRecruit(p)) { S.recruit = { by: p.id, target: V.sel, night: S.nightNo }; S.recruitUsed = true; } else if (!(p.recruited && p.joined === S.nightNo)) N.votes[p.id] = V.sel; p.used = (p.used || []).concat(V.ans.filter(w => p.words.includes(w) && !(p.used || []).includes(w))); }
+    if (p.role === 'loup') { if (V.mode === 'recruit' && canRecruit(p)) { S.recruit = { by: p.id, target: V.sel, night: S.nightNo }; S.recruitUsed = true; N.rec = { by: p.id, target: V.sel }; } else if (!(p.recruited && p.joined === S.nightNo)) N.votes[p.id] = V.sel;
+      const nw = V.ans.filter(w => p.words.includes(w) && !(p.used || []).includes(w)); p.used = (p.used || []).concat(nw); if (nw.length) (N.placed = N.placed || {})[p.id] = nw; }
     else if (p.role === 'grandmere') N.protect = V.sel;
-    else if (p.role === 'matante') { p.seen = (p.seen || []).concat(V.sel); V.peek = V.sel; }
+    else if (p.role === 'matante') { p.seen = (p.seen || []).concat(V.sel); V.peek = V.sel; (N.peeks = N.peeks || {})[p.id] = V.sel; }
     else (N.sus = N.sus || {})[p.id] = V.sel;
     if (!N.passed.includes(p.id)) N.passed.push(p.id); V.done = true; V.doneAt = Date.now(); save(); render();
   },
@@ -790,13 +918,14 @@ const A = {
   pick: id => { V.sel = +id; render(); },
   revenge: () => {
     const t = P(V.sel); if (!t || S.revenge == null) return;
+    (S.log = S.log || []).push({ t: 'r', by: S.revenge, hit: t.id, role: t.role }); speak(`${P(S.revenge).name} a slaqué ${t.name} en partant !`);
     t.alive = false; S.revengeHit = t.id; S.revenge = null; S.winner = checkWin(); V.sel = null; save(); render();
   },
   mode: v => { V.mode = v; V.sel = null; render(); },
   ult: v => {
     const p = P(S.night.cur), R = S.recruit;
     if (!R || R.target !== p.id || R.answered) return;
-    R.answered = v;
+    R.answered = v; S.night.ult = { id: p.id, ans: v };
     if (v === 'oui') {
       const taken = S.players.flatMap(x => x.words || []);
       p.prevRole = p.role; p.role = 'loup'; p.recruited = true; p.joined = S.nightNo; p.used = [];
@@ -813,9 +942,15 @@ const A = {
     else { const a = Array.isArray(V.ans) ? V.ans.slice() : []; const k = a.indexOf(v); if (k >= 0) a.splice(k, 1); else a.push(v); V.ans = a.length ? a : null; }
     render();
   },
-  reveal: () => { V.revealed = true; render(); },
-  toEnd: () => { stopTimer(); S.phase = 'end'; save(); V = {}; render(); },
-  toDay: () => { S.phase = 'day'; save(); V = {}; stopTimer(); T.rem = 180; render(); },
+  reveal: () => { V.revealed = true; const v = S.lastVictim != null ? P(S.lastVictim) : null; speak(v ? `Pendant la panne, ${v.name} ${pickOne(Q_SILENCE)}.` : pickOne(Q_NONE)); render(); },
+  toEnd: () => { stopTimer(); S.phase = 'end'; recordScores(); save(); V = {}; render(); },
+  defi: () => { V.defi = { step: 'who' }; render(); },
+  dgWho: id => { id = +id; if (!canDefi(id)) return; V.defi = { step: 'pin', by: id };
+    startPin(b => { if (b === P(id).pin) { V.defi.step = 'acc'; V.err = ''; } else V.err = 'NIP incorrect.'; render(); }, () => { V.defi = null; render(); }); render(); },
+  dgAcc: id => { if (V.defi) { V.defi.acc = +id; render(); } },
+  dgGo: () => { const D = V.defi, el = document.getElementById('dg'); if (!D || D.acc == null || !el || !el.value.trim()) return; V.defi = null; doDefi(D.by, D.acc, el.value); render(); },
+  dgX: () => { V.defi = null; render(); },
+  toDay: () => { S.defiDone = []; S.defiMsg = null; S.phase = 'day'; save(); V = {}; stopTimer(); T.rem = 180; render(); },
   tset: s => { stopTimer(); T.rem = +s; render(); },
   ttoggle: () => {
     if (!T.ctx) { try { T.ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { } }
@@ -829,11 +964,16 @@ const A = {
       stopTimer(); S.lastElim = p.id; S.revengeHit = null;
       S.elimTicoune = p.role === 'ticoune' && !p.outed;
       if (S.elimTicoune) { p.outed = true; S.revenge = null; } else { p.alive = false; S.revenge = p.role === 'beaufrere' ? p.id : null; }
+      (S.log = S.log || []).push({ t: 'd', no: S.nightNo + 1, elim: p.id, role: p.role, tic: S.elimTicoune });
+      speak(S.elimTicoune ? `Le party a voulu slaquer ${p.name}, mais c'est le Ti-Coune !` : `Le party a slaqué ${p.name}. ${pickOne(Q_SLAQ)}`);
       S.winner = checkWin(); S.phase = 'dayResult'; save(); V = {}; render();
     }, true);
   },
-  noElim: () => ask('Ne slaquer personne cette fois-ci ?', 'Confirmer', () => { stopTimer(); S.lastElim = null; S.revenge = null; S.revengeHit = null; S.elimTicoune = false; S.phase = 'dayResult'; save(); V = {}; render(); }),
-  again: () => { S = freshState(S.names, S.opts); save(); V = {}; render(); },
+  noElim: () => ask('Ne slaquer personne cette fois-ci ?', 'Confirmer', () => { stopTimer(); S.lastElim = null; S.revenge = null; S.revengeHit = null; S.elimTicoune = false; (S.log = S.log || []).push({ t: 'd', no: S.nightNo + 1, elim: null }); S.phase = 'dayResult'; save(); V = {}; render(); }),
+  again: () => replay(S.names),
+  lwOpen: v => { V.lwFor = v === '' || v == null ? null : +v; render(); },
+  lwSave: id => { const el = document.getElementById('lw'); V.lwFor = null; setLw(+id, el ? el.value : ''); },
+  clearScores: () => ask('Effacer tout le tableau des scores ?', 'Effacer', () => { localStorage.removeItem(SCORE_KEY); render(); }, true),
   net: () => { V.net = true; startHost(); render(); },
   netClose: () => { V.net = false; render(); },
   netRetry: () => { NET.status = 'wait'; startHost(); render(); },
@@ -936,32 +1076,48 @@ function remoteView(c) {
         ${t ? `<p>🔍 Ce que tu as découvert :</p><div class="big">${esc(t.name)}</div><p>est ${tagOf(t)}</p>` : ''}
         <p class="mut">Attends que tout le monde ait fait son choix.</p></div>`;
     }
-    return top + withCtx(p.id, () => {
+    return top + `<div class="ring">🔔 C'est ton tour !</div>` + withCtx(p.id, () => {
       const ok = V.sel != null && V.ans != null;
       return actView(p).replace(/<button id="cf"[^>]*>Confirmer<\/button>/, `<button id="cf" class="btn primary block" data-a="nConfirm" ${ok ? '' : 'disabled'}>${ok ? 'Confirmer' : (V.ans == null ? 'Réponds à la question' : 'Touche un nom')}</button>`);
     });
   }
-  if (S.phase === 'end') return top + `<div class="card center"><h2>${S.winner === 'village' ? 'Les Petits Faiseurs ont gagné !' : 'Les Grands Parleurs ont gagné !'}</h2><p>Regarde l'appareil maître pour voir tous les rôles.</p></div>`;
-  return top + `<div class="card center">${p.alive ? '<div class="emo">💬</div><p>Suis le jeu sur l\'appareil maître.</p>' : '<div class="emo">💀</div><p>Tu as été éliminé(e). Reste silencieux et ne révèle rien !</p>'}${roleBtn}</div>`;
+  if (S.phase === 'end') return top + `<div class="card center"><h2>${S.winner === 'village' ? 'Les Petits Faiseurs ont gagné !' : 'Les Grands Parleurs ont gagné !'}</h2><p>Regarde l'appareil maître pour voir tous les rôles.</p></div>` + bilanHtml();
+  if (S.phase === 'distribution') return top + `<div class="card center"><div class="emo">🎭</div><p>${roleSeen(p) ? 'Attends que tout le monde ait découvert son rôle.' : 'Ton rôle t\'attend !'}</p>${roleBtn}</div>`;
+  const lw = canLw(p.id) && !(S.lw || {})[p.id] ? `<div class="card" style="margin-top:14px"><p>🪦 Écris tes dernières paroles. Elles seront affichées et lues sur l'appareil maître :</p><div class="row"><input id="lw" type="text" maxlength="120" placeholder="Un dernier mot pour le party…" autocomplete="off"><button class="btn primary" data-a="rLw">Dire</button></div></div>` : '';
+  const tm = S.phase === 'day' ? `<div class="timer" id="rtm"></div>` : '';
+  if (S.phase === 'day' && rv.defi && canDefi(p.id)) return top + defiForm(p.id, rv.defi.acc, 'rAcc', 'rDg', 'rDefiX');
+  const dg = S.phase === 'day' ? defiBanner() + (canDefi(p.id) ? `<div class="center" style="margin-bottom:14px"><button class="btn" data-a="rDefi">🕵️ Lancer un défi</button></div>` : '') : '';
+  return top + lw + dg + `<div class="card center">${tm}${p.alive ? '<div class="emo">💬</div><p>Suis le jeu sur l\'appareil maître.</p>' : '<div class="emo">💀</div><p>Tu as été éliminé(e). Reste silencieux et ne révèle rien !</p>'}${roleBtn}</div>`;
 }
 function sendView(c) {
   if (!c.conn.open) return;
   if (c.pid != null && (!S.tokens || S.tokens[c.pid] !== c.token || !P(c.pid))) { c.pid = null; try { c.conn.send({ t: 'out' }); } catch (e) { } }
-  const msg = { t: 'view', html: remoteView(c), night: S.phase === 'night' && !(c.pid != null && RV[c.pid] && RV[c.pid].showRole), me: c.pid,
+  const msg = { t: 'view', html: remoteView(c), buzz: buzzKey(c.pid), timer: S.phase === 'day' ? { rem: T.rem, run: T.run } : null, night: S.phase === 'night' && !(c.pid != null && RV[c.pid] && RV[c.pid].showRole), me: c.pid,
     players: S.players.map(x => ({ id: x.id, name: x.name, alive: x.alive, pin: !!x.pin })) };
   const k = JSON.stringify(msg); if (k === c.last) return; c.last = k;
   try { c.conn.send(msg); } catch (e) { }
+}
+function buzzKey(pid) {
+  if (pid == null || S.phase !== 'night') return '';
+  if (S.night.stage !== 'pass') return 'n' + S.nightNo;
+  return remoteTurn(pid) ? 't' + S.nightNo : '';
 }
 function broadcast() { if (!CLIENT && !inRemote) NET.conns.forEach(sendView); }
 const REMOTE_ACTS = ['pick', 'ans', 'mode', 'ult', 'nConfirm'];
 function onClientMsg(c, d) {
   if (!d || typeof d !== 'object') return;
   const reply = m => { try { c.conn.send(m); } catch (e) { } };
-  if (d.t === 'hello') { if (d.pid != null && S.tokens && S.tokens[d.pid] === d.token) { c.pid = d.pid; c.token = d.token; } else if (d.pid != null) reply({ t: 'out' }); }
+  if (d.t === 'hello') {
+    const kept = S.keep && d.token && Object.keys(S.keep).find(n => S.keep[n].token === d.token);
+    if (d.pid != null && S.tokens && S.tokens[d.pid] === d.token) { c.pid = d.pid; c.token = d.token; }
+    else if (kept) c.name = kept;
+    else if (d.pid != null) reply({ t: 'out' });
+  }
   else if (d.t === 'pin') {
     const p = P(+d.pid); if (!p || !/^\d{4}$/.test(d.pin)) return;
-    if (!p.pin && S.phase === 'distribution') { p.pin = d.pin; rvFor(p.id).showRole = true; }
+    if (!p.pin && S.phase === 'distribution') p.pin = d.pin;
     else if (!p.pin || p.pin !== d.pin) { reply({ t: 'err', msg: 'NIP incorrect.' }); return; }
+    if (S.phase === 'distribution' && p.looked === false) { p.looked = true; rvFor(p.id).showRole = true; }
     S.tokens = S.tokens || {};
     const token = S.tokens[p.id] || randCode(16, 'abcdefghijklmnopqrstuvwxyz0123456789');
     S.tokens[p.id] = token; c.pid = p.id; c.token = token; c.last = '';
@@ -970,7 +1126,12 @@ function onClientMsg(c, d) {
   else if (d.t === 'bye') { if (c.pid != null && RV[c.pid]) RV[c.pid].showRole = false; c.pid = null; }
   else if (d.t === 'a' && c.pid != null) {
     const pid = c.pid, rv = rvFor(pid);
-    if (d.a === 'rRole') { rv.showRole = true; }
+    if (d.a === 'rRole') { rv.showRole = true; if (S.phase === 'distribution' && P(pid).looked === false) P(pid).looked = true; }
+    else if (d.a === 'rLw') { setLw(pid, d.v); return; }
+    else if (d.a === 'rDefi') { if (canDefi(pid)) rv.defi = { acc: null }; }
+    else if (d.a === 'rAcc') { if (rv.defi) rv.defi.acc = +d.v; }
+    else if (d.a === 'rDefiX') rv.defi = null;
+    else if (d.a === 'rDg') { if (rv.defi && rv.defi.acc != null) { const acc = rv.defi.acc; rv.defi = null; doDefi(pid, acc, d.v); } }
     else if (d.a === 'rHide') { rv.showRole = false; rv.sec = null; }
     else if (d.a === 'swapWords') { if (rv.showRole) withCtx(pid, () => A.swapWords()); }
     else if (REMOTE_ACTS.includes(d.a) && remoteTurn(pid) && !rv.showRole) {
@@ -988,7 +1149,7 @@ function startClient() {
   S = { phase: 'remote', players: [], voice: false };
   try { const m = JSON.parse(localStorage.getItem(CLIENT_KEY)); if (m && m.room === JOIN.toUpperCase()) CL.me = m; } catch (e) { }
   renderClient();
-  setInterval(clientConnect, 3000);
+  setInterval(clientConnect, 3000); setInterval(clientTimer, 500);
   clientConnect();
   document.addEventListener('visibilitychange', () => { if (!document.hidden) clientConnect(); });
 }
@@ -1016,10 +1177,18 @@ function onMasterMsg(d) {
   if (!d || d.t === 'ping') return;
   if (d.t === 'view') {
     CL.view = d; S.players = d.players || [];
+    CL.tm = d.timer ? { end: d.timer.run ? Date.now() + d.timer.rem * 1000 : null, rem: d.timer.rem, beeped: CL.tm && CL.tm.beeped && d.timer.run } : null;
+    if (d.buzz !== CL.buzz) { CL.buzz = d.buzz; if (d.buzz) { try { navigator.vibrate && navigator.vibrate([250, 120, 250]); } catch (e) { } beep(); } }
   } else if (d.t === 'out') { CL.me = null; localStorage.removeItem(CLIENT_KEY); } else if (d.t === 'id') {
     CL.me = { room: JOIN.toUpperCase(), pid: d.pid, token: d.token }; localStorage.setItem(CLIENT_KEY, JSON.stringify(CL.me)); V = {};
   } else if (d.t === 'err') { V.wait = false; V.buf = ''; V.err = d.msg; }
   renderClient();
+}
+function clientTimer() {
+  const el = document.getElementById('rtm'), t = CL.tm; if (!el || !t) return;
+  const rem = t.end ? Math.ceil((t.end - Date.now()) / 1000) : t.rem;
+  el.textContent = fmt(Math.max(0, rem)); el.classList.toggle('over', rem <= 0);
+  if (t.end && rem <= 0 && !t.beeped) { t.beeped = true; beep(); }
 }
 function clientSend(m) { if (CL.conn && CL.conn.open) CL.conn.send(m); }
 function clientPin(b) {
@@ -1034,6 +1203,8 @@ function clientClick(a, v) {
     const x = S.players.find(y => y.id === +v); if (!x) return;
     V = { pinFor: x, step: x.pin ? 'enter' : 'create' }; startPin(clientPin, () => { V = {}; renderClient(); }); return renderClient();
   }
+  if (a === 'rDg') { const el = document.getElementById('dg'); if (el && el.value.trim()) clientSend({ t: 'a', a, v: el.value }); return; }
+  if (a === 'rLw') { const el = document.getElementById('lw'); if (el && el.value.trim()) clientSend({ t: 'a', a, v: el.value }); return; }
   if (a === 'rOut') { clientSend({ t: 'bye' }); CL.me = null; localStorage.removeItem(CLIENT_KEY); V = {}; return renderClient(); }
   clientSend({ t: 'a', a, v });
 }
@@ -1050,7 +1221,10 @@ function renderClient() {
   else if (view) h += view.html;
   if (h === lastClientHtml) return;
   lastClientHtml = h;
+  const keepIn = [...$app.querySelectorAll('#lw,#dg')].map(i => [i.id, i.value, document.activeElement === i]);
   $app.innerHTML = h;
+  keepIn.forEach(([id, v, f]) => { const i = document.getElementById(id); if (i) { i.value = v; if (f) i.focus(); } });
+  clientTimer();
   $app.classList.remove('enter');
   document.querySelectorAll('.pcard[data-v]').forEach(el => { const p = S.players.find(x => x.id === +el.dataset.v); if (p) { const [bg, fg] = avPair(p.id); el.style.setProperty('--pc', bg); el.style.setProperty('--pt', fg); el.insertAdjacentHTML('afterbegin', avHtml(p.name, p.id)); } });
 }
@@ -1058,7 +1232,11 @@ function renderClient() {
 document.addEventListener('click', e => {
   const el = e.target.closest('[data-a]');
   if (!el || el.disabled) return;
-  if (CLIENT) return clientClick(el.dataset.a, el.dataset.v);
+  if (CLIENT) {
+    if (!T.ctx) { try { T.ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch (x) { } }
+    if (T.ctx && T.ctx.state === 'suspended') T.ctx.resume();
+    return clientClick(el.dataset.a, el.dataset.v);
+  }
   const fn = A[el.dataset.a]; if (fn) fn(el.dataset.v);
 });
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'nm') { e.preventDefault(); addName(); } });
