@@ -327,8 +327,9 @@ const tagOf = p => `<span class="tag ${ROLES[p.role].cls}">${ROLES[p.role].icon}
 
 let S = load() || freshState([]);
 S.opts = S.opts || {};
+const dayDur = () => (S.opts.dayMin || 3) * 60;
 let V = {};                       // état d'affichage temporaire (non sauvegardé)
-let T = { rem: 180, run: false, h: null, ctx: null };  // minuteur du débat
+let T = { rem: dayDur(), run: false, h: null, ctx: null };  // minuteur du débat
 let tick = null;
 
 function freshState(names, opts) {
@@ -434,6 +435,8 @@ function setupView() {
       <button class="btn small" data-a="rm" data-v="${i}" aria-label="Retirer">✕</button></span></div>${V.emoFor === i ? `<div class="emos">${EMOJIS.map(e => `<button class="btn small" data-a="emoSet" data-v="${e}">${e}</button>`).join('')}<button class="btn small" data-a="emoSet" data-v="">${esc(nm.charAt(0).toUpperCase())}</button></div>` : ''}`).join('')}</div>
     ${n ? '<p class="mut">Touche un avatar pour choisir un emoji.</p>' : ''}
   </div>
+  <div class="card center"><h2>⏱️ Durée du placotage</h2><p class="mut">Le temps du débat avant de slaquer. Tu pourras aussi l'ajuster pendant la partie.</p>
+    <div class="row c"><button class="btn" data-a="dayMin" data-v="-1" aria-label="Moins">−</button><div class="timer" style="min-width:150px">${dayDur() / 60} min</div><button class="btn" data-a="dayMin" data-v="1" aria-label="Plus">+</button></div></div>
   <div class="card"><h2>🎭 Rôles optionnels</h2><p class="mut">Touchez un rôle pour l'activer. Chaque rôle activé est donné en secret à un Petit Faiseur.</p>
     <div class="grid">${Object.entries(SPECIAL).map(([k, r]) => `<div class="pcard ${S.opts[k] ? 'sel' : ''}" data-a="opt" data-v="${k}">${r.icon} ${r.name}<small>${S.opts[k] ? '✓ Activé' : 'Désactivé'}</small></div>`).join('')}</div></div>
   <div class="card"><h2>🏠 Mots de la famille</h2><p class="mut">Ajoute tes propres mots farfelus (jokes de famille, surnoms…). Ils sont mélangés en secret aux autres et ne s'affichent plus après l'ajout. Sépare plusieurs mots par des virgules.</p>
@@ -779,7 +782,7 @@ function dayView0() {
     <button class="btn" data-a="defi">🕵️ Lancer un défi</button></div>
   <div class="card center"><h2>Minuteur du débat</h2>
     <div class="timer ${T.rem <= 0 ? 'over' : ''}" id="tm">${fmt(T.rem)}</div>
-    <div class="row c">${[2, 3, 5].map(m => `<button class="btn small" data-a="tset" data-v="${m * 60}">${m} min</button>`).join('')}
+    <div class="row c"><button class="btn small" data-a="tadd" data-v="-60">− 1 min</button><button class="btn small" data-a="tadd" data-v="60">+ 1 min</button><button class="btn small" data-a="tset" data-v="${S.card === 'express' ? 60 : dayDur()}">↺ Recommencer</button>
       <button class="btn small primary" data-a="ttoggle">${T.run ? '⏸ Pause' : '▶︎ Démarrer'}</button></div></div>
   <div class="card"><h2>⚖️ Slaquer un joueur du party</h2>
     <p class="mut">Tout le party (les joueurs encore en vie) placote, puis vote à main levée pour slaquer le joueur qu'il soupçonne d'être un Grand Parleur. Touchez le joueur qui a reçu le plus de votes.</p>
@@ -1033,12 +1036,14 @@ const A = {
   dgAcc: id => { if (V.defi) { V.defi.acc = +id; render(); } },
   dgGo: () => { const D = V.defi, el = document.getElementById('dg'); if (!D || D.acc == null || !el || !el.value.trim()) return; V.defi = null; doDefi(D.by, D.acc, el.value); render(); },
   dgX: () => { V.defi = null; render(); },
-  toDay: () => { S.defiDone = []; S.defiMsg = null; S.phase = 'day'; drawDay(); save(); V = {}; stopTimer(); T.rem = S.card === 'express' ? 60 : 180; render(); },
+  toDay: () => { S.defiDone = []; S.defiMsg = null; S.phase = 'day'; drawDay(); save(); V = {}; stopTimer(); T.rem = S.card === 'express' ? 60 : dayDur(); render(); },
   tset: s => { stopTimer(); T.rem = +s; render(); },
+  tadd: d => { T.rem = Math.max(0, T.rem + +d); render(); },
+  dayMin: d => { S.opts.dayMin = Math.min(30, Math.max(1, (S.opts.dayMin || 3) + +d)); save(); render(); },
   ttoggle: () => {
     if (!T.ctx) { try { T.ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { } }
     if (T.ctx && T.ctx.state === 'suspended') T.ctx.resume();
-    if (T.run) stopTimer(); else { if (T.rem <= 0) T.rem = 180; T.run = true; T.h = setInterval(timerTick, 1000); }
+    if (T.run) stopTimer(); else { if (T.rem <= 0) T.rem = dayDur(); T.run = true; T.h = setInterval(timerTick, 1000); }
     render();
   },
   elim: () => {
