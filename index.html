@@ -711,9 +711,9 @@ const A = {
   secPick: id => { V.sec = { id: +id, step: 'enter' }; startPin(secPin, A.secClose); render(); },
   secGo: () => { const p = P(V.sec.id); V.sec.step = p.pin ? 'enter' : 'create'; startPin(secPin, A.secClose); render(); },
   swapWords: () => {
-    const p = P(V.sec.id), left = MAX_SWAPS - (p.swaps || 0) - 1;
-    if (p.role !== 'loup' || left < 0) return;
-    ask(`Remplacer tes mots pas encore placés par de nouveaux mots ? ${left ? `Il te restera ${left} changement${left > 1 ? 's' : ''}.` : "C'est ton dernier changement."}`, '🔄 Changer', () => { swapWords(p); save(); render(); });
+    const p = P(V.sec.id);
+    if (p.role !== 'loup' || (p.swaps || 0) >= MAX_SWAPS) return;
+    swapWords(p); save(); render();
   },
   secClose: () => { V.sec = null; V.buf = ''; render(); },
   dig: d => {
