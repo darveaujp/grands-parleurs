@@ -9,6 +9,8 @@
 <meta name="apple-mobile-web-app-title" content="Grands Parleurs">
 <meta name="theme-color" content="#fff3dc">
 <title>Grands Parleurs et Petits Faiseurs</title>
+<script defer src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
 <style>
 :root{--bg:#fff3dc;--card:#ffffff;--card2:#ffe6b3;--line:#1b1530;--ink:#1b1530;--txt:#1b1530;--mut:#5f5873;--acc:#ff5a36;--yel:#ffc533;--red:#e0283f;--green:#16a06b;--tint:#fff3dc;--onacc:#fff;--font:ui-rounded,"SF Pro Rounded","Nunito",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -20,7 +22,12 @@ input{-webkit-user-select:text;user-select:text}
 header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:24px}
 header h1{font-size:34px;margin:0;font-weight:900;letter-spacing:-.8px;display:flex;align-items:center;gap:10px}
 header h1 .logo{display:inline-flex;align-items:center;justify-content:center;width:52px;height:52px;border-radius:14px;background:var(--acc);border:3px solid var(--ink);box-shadow:3px 3px 0 var(--ink);font-size:28px;transform:rotate(-6deg)}
-.hbtns{display:flex;gap:8px;flex-wrap:wrap}
+.hbtns{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.chip{display:inline-block;padding:6px 12px;border-radius:999px;border:2.5px solid var(--ink);background:var(--card);color:var(--txt);font-size:14px;font-weight:800}
+.chip.ok{background:#16a06b;color:#fff}.chip.ko{background:#e0283f;color:#fff}
+.qr{display:inline-block;background:#fff;padding:10px;border-radius:14px;border:3px solid var(--ink);line-height:0}.qr svg{width:220px;height:220px}
+.code{font-size:34px;font-weight:900;letter-spacing:6px}
+.link{word-break:break-all;font-size:14px}
 h2{margin:0 0 10px;font-size:27px;font-weight:900;letter-spacing:-.4px}
 p{font-size:18px;line-height:1.5;margin:8px 0}
 .btn{appearance:none;border:3px solid var(--ink);border-radius:14px;padding:14px 22px;font-size:19px;font-weight:800;background:var(--card);color:var(--txt);cursor:pointer;min-height:58px;font-family:inherit;box-shadow:4px 4px 0 var(--ink);transition:transform .07s,box-shadow .07s}
@@ -282,7 +289,7 @@ let tick = null;
 function freshState(names, opts) {
   return { phase: 'setup', names, opts: opts || {}, players: [], nightNo: 0, night: null, lastVictim: null, lastElim: null, winner: null };
 }
-function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { } }
+function save() { if (CLIENT) return; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { } }
 function load() { try { return JSON.parse(localStorage.getItem(KEY)); } catch (e) { return null; } }
 
 const $app = document.getElementById('app');
@@ -313,10 +320,13 @@ const AV_COLORS = [['#ff5a36', '#fff'], ['#2f5bea', '#fff'], ['#0f9a8f', '#fff']
 const avPair = i => AV_COLORS[i % AV_COLORS.length];
 const avHtml = (n, i) => { const [bg, fg] = avPair(i); return `<span class="av" style="background:${bg};color:${fg}">${esc(n.trim().charAt(0).toUpperCase())}</span>`; };
 function render() {
+  if (CLIENT) return renderClient();
+  if (inRemote) return;
   document.body.className = S.phase === 'night' && !V.rules && !V.sec ? 'night' : 'party';
   let h = header();
   if (V.rules) h += `<div class="card rulesdoc">${GENERAL_RULES}</div><button class="btn primary block" data-a="closeRules">Fermer</button>`;
   else if (V.sec) h += secView();
+  else if (V.net) h += netView();
   else h += ({ setup: setupView, distribution: distView, night: nightView, morning: morningView, day: dayView, dayResult: dayResultView, end: endView })[S.phase]();
   if (V.modal) h += `<div class="modal"><div class="card center"><p>${V.modal.text}</p>
     <div class="row c" style="margin-top:16px"><button class="btn" data-a="modalNo">Annuler</button><button class="btn ${V.modal.danger ? 'danger' : 'primary'}" data-a="modalYes">${V.modal.ok}</button></div></div></div>`;
@@ -324,13 +334,15 @@ function render() {
   const key = [S.phase, V.rules, V.sec && (['create', 'confirm', 'enter'].includes(V.sec.step) ? 'pin' : V.sec.step), V.nstep === 'pin' ? 'pass' : V.nstep, S.night && S.night.cur, V.revealed, V.done, V.ult, S.revenge].join('|');
   if (key !== lastKey) { lastKey = key; $app.classList.remove('enter'); void $app.offsetWidth; $app.classList.add('enter'); } else $app.classList.remove('enter');
   afterRender();
+  broadcast();
 }
 
 function header() {
-  const busy = V.sec || V.rules;
+  const busy = V.sec || V.rules || V.net;
   const canRole = ['morning', 'day', 'dayResult'].includes(S.phase);
   return `<header><h1><span class="logo">🗣️</span> Grands Parleurs</h1>${busy ? '' : `<div class="hbtns">
     ${canRole ? '<button class="btn small" data-a="myRole">🔒 Mon rôle</button>' : ''}
+    <button class="btn small" data-a="net">📱 Appareils${NET.peer ? ` (${linked().length})` : ''}</button>
     <button class="btn small" data-a="voice">${S.voice === false ? '🔇' : '🔊'} Voix</button>
     <button class="btn small" data-a="rules">📖 Règles</button>
     ${S.phase !== 'setup' ? '<button class="btn small" data-a="reset">⟲ Recommencer</button>' : ''}
@@ -341,7 +353,7 @@ function afterRender() {
   clearInterval(tick); tick = null;
   if (V.until && !V.modal) { tickCountdown(); tick = setInterval(tickCountdown, 250); }
   if (S.phase === 'night' && V.nstep === 'act' && !V.sec && !V.rules && !V.modal) { updConfirm(); tick = setInterval(updConfirm, 250); }
-  document.querySelectorAll('.pcard[data-a=who],.pcard[data-a=secPick],.pcard[data-a=pick],.pcard[data-a=nWho]').forEach(el => { const p = P(+el.dataset.v); if (p) { const [bg, fg] = avPair(p.id); el.style.setProperty('--pc', bg); el.style.setProperty('--pt', fg); el.insertAdjacentHTML('afterbegin', avHtml(p.name, p.id)); } });
+  document.querySelectorAll('.pcard[data-a=who],.pcard[data-a=secPick],.pcard[data-a=pick],.pcard[data-a=nWho],.pcard[data-a=rWho]').forEach(el => { const p = P(+el.dataset.v); if (p) { const [bg, fg] = avPair(p.id); el.style.setProperty('--pc', bg); el.style.setProperty('--pt', fg); el.insertAdjacentHTML('afterbegin', avHtml(p.name, p.id)); } });
   if (V.focus) { const nm = document.getElementById('nm'); if (nm) nm.focus(); V.focus = false; }
 }
 
@@ -485,9 +497,9 @@ function nightView() {
   if (step === 'pass') {
     const left = N.order.filter(id => !N.passed.includes(id));
     return hdr + `<div class="card center"><h2>Qui est devant l'appareil ?</h2>
-      <p>Chacun vient à son tour, dans n'importe quel ordre, puis touche son nom.</p>
+      <p>Chacun vient à son tour, dans n'importe quel ordre, puis touche son nom.${linked().length ? ' Les joueurs connectés avec leur propre appareil font leur choix dessus.' : ''}</p>
       <p class="mut">${N.passed.length} joueur${N.passed.length > 1 ? 's' : ''} sur ${N.order.length} ${N.passed.length > 1 ? 'sont passés' : 'est passé'}. La panne se termine quand tout le monde est passé.</p></div>
-      <div class="grid">${left.map(id => `<div class="pcard" data-a="nWho" data-v="${id}">${esc(P(id).name)}</div>`).join('')}</div>`;
+      <div class="grid">${left.map(id => `<div class="pcard" data-a="nWho" data-v="${id}">${esc(P(id).name)}${isLinked(id) ? '<small>📱 sur son appareil</small>' : ''}</div>`).join('')}</div>`;
   }
   const p = P(N.cur);
   if (step === 'pin') return hdr + pinPad(esc(p.name), 'Entre ton NIP à l\'abri des regards.');
@@ -697,6 +709,7 @@ const A = {
   deal: () => {
     const wolfIdx = new Set(shuffle(S.names.map((_, i) => i)).slice(0, wolfCount(S.names.length)));
     const pool = shuffle(WORDS.slice());
+    S.tokens = {};
     S.players = S.names.map((name, i) => ({ id: i, name, role: wolfIdx.has(i) ? 'loup' : 'villageois', pin: null, alive: true }));
     S.players.filter(p => p.role === 'loup').forEach(p => { p.words = pool.splice(0, WORDS_PER_WOLF); p.used = []; });
     const others = shuffle(S.players.filter(p => p.role !== 'loup'));
@@ -750,7 +763,7 @@ const A = {
   },
   nWho: id => {
     const N = S.night; id = +id;
-    if (N.stage !== 'pass' || N.passed.includes(id) || !N.order.includes(id)) return;
+    if (N.stage !== 'pass' || N.passed.includes(id) || !N.order.includes(id) || isLinked(id)) return;
     N.cur = id; V = { nstep: 'pin' };
     startPin(b => { if (b === P(id).pin) { V.nstep = 'act'; V.sel = null; V.actStart = Date.now(); V.err = ''; } else V.err = 'NIP incorrect.'; render(); },
       () => { N.cur = null; V = { nstep: 'pass' }; render(); });
@@ -821,24 +834,246 @@ const A = {
   },
   noElim: () => ask('Ne slaquer personne cette fois-ci ?', 'Confirmer', () => { stopTimer(); S.lastElim = null; S.revenge = null; S.revengeHit = null; S.elimTicoune = false; S.phase = 'dayResult'; save(); V = {}; render(); }),
   again: () => { S = freshState(S.names, S.opts); save(); V = {}; render(); },
+  net: () => { V.net = true; startHost(); render(); },
+  netClose: () => { V.net = false; render(); },
+  netRetry: () => { NET.status = 'wait'; startHost(); render(); },
   newGame: () => { S = freshState([], S.opts); save(); V = {}; render(); }
 };
+
+
+/* ---------- plusieurs appareils (appareil maître + appareils secondaires) ---------- */
+const JOIN = (location.hash.match(/rejoindre=([A-Za-z0-9]+)/) || [])[1];
+const CLIENT = !!JOIN;
+const ROOM_KEY = 'grands-parleurs-salle', CLIENT_KEY = 'grands-parleurs-joueur';
+const peerId = room => 'grandsparleurs-' + room.toLowerCase();
+const NET = { peer: null, conns: new Map(), status: '', room: null };
+const RV = {};          // état d'affichage de chaque joueur connecté à distance
+let inRemote = false;
+const randCode = (n, abc) => Array.from({ length: n }, () => abc[rnd(abc.length)]).join('');
+const joinUrl = () => location.href.split('#')[0] + '#rejoindre=' + NET.room;
+const linked = () => [...NET.conns.values()].filter(c => c.pid != null && c.conn.open);
+const isLinked = id => linked().some(c => c.pid === id);
+
+function startHost() {
+  if (CLIENT || NET.peer) return;
+  if (typeof Peer === 'undefined') { NET.status = 'ko'; render(); return; }
+  NET.room = localStorage.getItem(ROOM_KEY) || randCode(5, 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789');
+  localStorage.setItem(ROOM_KEY, NET.room);
+  NET.status = 'wait';
+  const peer = NET.peer = new Peer(peerId(NET.room));
+  peer.on('open', () => { NET.status = 'ok'; render(); });
+  peer.on('connection', conn => {
+    const c = { conn, pid: null, token: null, last: '' };
+    conn.on('open', () => { NET.conns.set(conn, c); sendView(c); });
+    conn.on('data', d => onClientMsg(c, d));
+    conn.on('close', () => { NET.conns.delete(conn); render(); });
+    conn.on('error', () => { });
+  });
+  peer.on('disconnected', () => { if (!peer.destroyed) setTimeout(() => { try { peer.reconnect(); } catch (e) { } }, 2000); });
+  peer.on('error', e => {
+    if (e.type === 'unavailable-id' || e.type === 'network' || e.type === 'server-error' || e.type === 'socket-error' || e.type === 'socket-closed') {
+      NET.status = e.type === 'unavailable-id' ? 'wait' : 'ko';
+      try { peer.destroy(); } catch (x) { }
+      NET.peer = null; NET.conns.clear();
+      setTimeout(startHost, 3000);
+    }
+    render();
+  });
+}
+function netView() {
+  const st = NET.status;
+  let body;
+  if (st === 'ok') {
+    let qr = '';
+    try { const q = qrcode(0, 'M'); q.addData(joinUrl()); q.make(); qr = `<div class="qr">${q.createSvgTag({ cellSize: 6, margin: 2, scalable: true })}</div>`; } catch (e) { }
+    body = `${qr}<p>Code de la partie : <span class="code">${NET.room}</span></p><p class="link mut">${esc(joinUrl())}</p>`;
+  } else if (st === 'ko') body = `<p class="err">Impossible de se connecter. Vérifie la connexion Internet de cet appareil.</p><button class="btn" data-a="netRetry">Réessayer</button>`;
+  else body = `<p class="mut">Connexion en cours…</p>`;
+  const l = linked();
+  return `<div class="card center"><h2>📱 Jouer avec plusieurs appareils</h2>
+    <p>Chaque joueur peut scanner ce code avec son téléphone ou sa tablette. Il pourra consulter son rôle et faire son choix pendant la panne <b>sur son propre appareil</b>.</p>
+    ${body}
+    <p class="mut">Les joueurs sans appareil continuent d'utiliser cet appareil-ci. Il faut une connexion Internet sur tous les appareils.</p></div>
+    <div class="card center"><h2>Appareils connectés</h2>
+    <p>${l.length ? l.map(c => `<b>${esc(P(c.pid).name)}</b>`).join(' · ') : 'Aucun joueur pour l\'instant.'}</p>
+    ${NET.conns.size > l.length ? `<p class="mut">${pl(NET.conns.size - l.length, 'appareil attend', 'appareils attendent')} que son joueur entre son NIP.</p>` : ''}</div>
+    <button class="btn primary block" data-a="netClose">Fermer</button>`;
+}
+function rvFor(pid) {
+  let rv = RV[pid] || (RV[pid] = {});
+  if (S.phase === 'night' && rv.night !== S.nightNo) rv = RV[pid] = { showRole: rv.showRole, sec: rv.sec, night: S.nightNo, nstep: 'act', actStart: 0 };
+  return rv;
+}
+function withCtx(pid, fn) {
+  const keepV = V, N = S.night, keepCur = N ? N.cur : null;
+  V = rvFor(pid); inRemote = true; if (N) N.cur = pid;
+  try { return fn(); } finally { RV[pid] = V; V = keepV; inRemote = false; if (N) N.cur = keepCur; }
+}
+const remoteTurn = pid => { const N = S.night; return S.phase === 'night' && N && N.stage === 'pass' && N.order.includes(pid) && !N.passed.includes(pid) && N.cur !== pid; };
+function phaseLabel() {
+  if (S.phase === 'night') return `Panne de courant n°${S.nightNo}`;
+  if (S.phase === 'distribution') return 'Découverte des rôles';
+  if (S.phase === 'end') return 'Fin de la partie';
+  return `Placotage n°${S.nightNo + 1}`;
+}
+function remoteView(c) {
+  const p = c.pid != null ? P(c.pid) : null;
+  if (!p) {
+    if (!S.players.length || S.phase === 'setup') return `<div class="card center"><div class="emo">⏳</div><h2>Connecté !</h2><p>L'appareil maître prépare la partie. Attends la distribution des rôles.</p></div>`;
+    return `<div class="card center"><h2>Qui es-tu ?</h2><p class="mut">Touche ton nom, puis entre ton NIP.</p></div>
+      <div class="grid">${S.players.map(x => `<div class="pcard ${x.alive ? '' : 'dead'}" data-a="rWho" data-v="${x.id}">${esc(x.name)}${x.pin ? '' : '<small>Choisir mon NIP</small>'}</div>`).join('')}</div>`;
+  }
+  const rv = rvFor(p.id), top = `<div class="phase">${phaseLabel()}</div>`;
+  if (rv.showRole) return withCtx(p.id, () => { V.sec = { id: p.id }; return roleCard(p); }) + `<button class="btn primary block" data-a="rHide">🙈 Cacher mon rôle</button>`;
+  const roleBtn = `<button class="btn primary" data-a="rRole" style="margin-top:10px">🔒 Voir mon rôle</button>`;
+  const N = S.night;
+  if (S.phase === 'night' && N.stage !== 'pass') return top + `<div class="card center"><div class="emo">😴</div><h2>Panne de courant !</h2><p>Ferme les yeux et ne touche plus à ton appareil jusqu'à ce que le courant revienne.</p></div>`;
+  if (S.phase === 'night' && N.order.includes(p.id)) {
+    if (N.cur === p.id) return top + `<div class="card center"><p>Tu fais ton tour sur l'appareil maître.</p></div>`;
+    if (N.passed.includes(p.id)) {
+      const t = rv.peek != null ? P(rv.peek) : null;
+      return top + `<div class="card center"><div class="emo">✅</div><h2>Ton choix est enregistré</h2>
+        ${t ? `<p>🔍 Ce que tu as découvert :</p><div class="big">${esc(t.name)}</div><p>est ${tagOf(t)}</p>` : ''}
+        <p class="mut">Attends que tout le monde ait fait son choix.</p></div>`;
+    }
+    return top + withCtx(p.id, () => {
+      const ok = V.sel != null && V.ans != null;
+      return actView(p).replace(/<button id="cf"[^>]*>Confirmer<\/button>/, `<button id="cf" class="btn primary block" data-a="nConfirm" ${ok ? '' : 'disabled'}>${ok ? 'Confirmer' : (V.ans == null ? 'Réponds à la question' : 'Touche un nom')}</button>`);
+    });
+  }
+  if (S.phase === 'end') return top + `<div class="card center"><h2>${S.winner === 'village' ? 'Les Petits Faiseurs ont gagné !' : 'Les Grands Parleurs ont gagné !'}</h2><p>Regarde l'appareil maître pour voir tous les rôles.</p></div>`;
+  return top + `<div class="card center">${p.alive ? '<div class="emo">💬</div><p>Suis le jeu sur l\'appareil maître.</p>' : '<div class="emo">💀</div><p>Tu as été éliminé(e). Reste silencieux et ne révèle rien !</p>'}${roleBtn}</div>`;
+}
+function sendView(c) {
+  if (!c.conn.open) return;
+  if (c.pid != null && (!S.tokens || S.tokens[c.pid] !== c.token || !P(c.pid))) { c.pid = null; try { c.conn.send({ t: 'out' }); } catch (e) { } }
+  const msg = { t: 'view', html: remoteView(c), night: S.phase === 'night' && !(c.pid != null && RV[c.pid] && RV[c.pid].showRole), me: c.pid,
+    players: S.players.map(x => ({ id: x.id, name: x.name, alive: x.alive, pin: !!x.pin })) };
+  const k = JSON.stringify(msg); if (k === c.last) return; c.last = k;
+  try { c.conn.send(msg); } catch (e) { }
+}
+function broadcast() { if (!CLIENT && !inRemote) NET.conns.forEach(sendView); }
+const REMOTE_ACTS = ['pick', 'ans', 'mode', 'ult', 'nConfirm'];
+function onClientMsg(c, d) {
+  if (!d || typeof d !== 'object') return;
+  const reply = m => { try { c.conn.send(m); } catch (e) { } };
+  if (d.t === 'hello') { if (d.pid != null && S.tokens && S.tokens[d.pid] === d.token) { c.pid = d.pid; c.token = d.token; } else if (d.pid != null) reply({ t: 'out' }); }
+  else if (d.t === 'pin') {
+    const p = P(+d.pid); if (!p || !/^\d{4}$/.test(d.pin)) return;
+    if (!p.pin && S.phase === 'distribution') { p.pin = d.pin; rvFor(p.id).showRole = true; }
+    else if (!p.pin || p.pin !== d.pin) { reply({ t: 'err', msg: 'NIP incorrect.' }); return; }
+    S.tokens = S.tokens || {};
+    const token = S.tokens[p.id] || randCode(16, 'abcdefghijklmnopqrstuvwxyz0123456789');
+    S.tokens[p.id] = token; c.pid = p.id; c.token = token; c.last = '';
+    reply({ t: 'id', pid: p.id, token, room: NET.room });
+  }
+  else if (d.t === 'bye') { if (c.pid != null && RV[c.pid]) RV[c.pid].showRole = false; c.pid = null; }
+  else if (d.t === 'a' && c.pid != null) {
+    const pid = c.pid, rv = rvFor(pid);
+    if (d.a === 'rRole') { rv.showRole = true; }
+    else if (d.a === 'rHide') { rv.showRole = false; rv.sec = null; }
+    else if (d.a === 'swapWords') { if (rv.showRole) withCtx(pid, () => A.swapWords()); }
+    else if (REMOTE_ACTS.includes(d.a) && remoteTurn(pid) && !rv.showRole) {
+      withCtx(pid, () => A[d.a](d.v));
+      const N = S.night;
+      if (N.passed.length >= N.order.length && N.cur == null && !V.done) resolveNight();
+    } else return;
+  } else return;
+  save(); render();
+}
+
+/* appareil secondaire */
+const CL = { peer: null, conn: null, view: null, status: 'wait', me: null, trying: 0 };
+function startClient() {
+  S = { phase: 'remote', players: [], voice: false };
+  try { const m = JSON.parse(localStorage.getItem(CLIENT_KEY)); if (m && m.room === JOIN.toUpperCase()) CL.me = m; } catch (e) { }
+  renderClient();
+  setInterval(clientConnect, 3000);
+  clientConnect();
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) clientConnect(); });
+}
+function clientConnect() {
+  if (CL.conn && CL.conn.open && Date.now() - CL.seen > 12000) { const c = CL.conn; CL.conn = null; CL.status = 'wait'; try { c.close(); } catch (e) { } renderClient(); }
+  if (CL.conn && CL.conn.open) return;
+  if (Date.now() - CL.trying < 6000) return;
+  if (typeof Peer === 'undefined') { CL.status = 'ko'; renderClient(); return; }
+  CL.trying = Date.now();
+  if (!CL.peer || CL.peer.destroyed) {
+    CL.peer = new Peer();
+    CL.peer.on('open', () => { CL.trying = 0; clientConnect(); });
+    CL.peer.on('disconnected', () => { try { CL.peer.reconnect(); } catch (e) { } });
+    CL.peer.on('error', e => { CL.trying = 0; CL.status = e.type === 'peer-unavailable' ? 'nomaster' : 'ko'; if (['network', 'server-error', 'socket-error', 'socket-closed'].includes(e.type)) { try { CL.peer.destroy(); } catch (x) { } } renderClient(); });
+    return;
+  }
+  if (!CL.peer.open) { if (CL.peer.disconnected) try { CL.peer.reconnect(); } catch (e) { } return; }
+  const conn = CL.peer.connect(peerId(JOIN), { reliable: true });
+  conn.on('open', () => { CL.conn = conn; CL.seen = Date.now(); CL.trying = 0; CL.status = 'ok'; conn.send({ t: 'hello', pid: CL.me && CL.me.pid, token: CL.me && CL.me.token }); renderClient(); });
+  conn.on('data', onMasterMsg);
+  conn.on('close', () => { if (CL.conn === conn) { CL.conn = null; CL.status = 'wait'; CL.trying = 0; renderClient(); } });
+}
+function onMasterMsg(d) {
+  CL.seen = Date.now();
+  if (!d || d.t === 'ping') return;
+  if (d.t === 'view') {
+    CL.view = d; S.players = d.players || [];
+  } else if (d.t === 'out') { CL.me = null; localStorage.removeItem(CLIENT_KEY); } else if (d.t === 'id') {
+    CL.me = { room: JOIN.toUpperCase(), pid: d.pid, token: d.token }; localStorage.setItem(CLIENT_KEY, JSON.stringify(CL.me)); V = {};
+  } else if (d.t === 'err') { V.wait = false; V.buf = ''; V.err = d.msg; }
+  renderClient();
+}
+function clientSend(m) { if (CL.conn && CL.conn.open) CL.conn.send(m); }
+function clientPin(b) {
+  if (V.step === 'create') { V.first = b; V.step = 'create2'; }
+  else if (V.step === 'create2' && b !== V.first) { V.step = 'create'; V.err = 'Les deux NIP ne correspondent pas. Recommence.'; }
+  else { V.wait = true; clientSend({ t: 'pin', pid: V.pinFor.id, pin: b }); }
+  renderClient();
+}
+function clientClick(a, v) {
+  if (['dig', 'del', 'pinCancel'].includes(a)) return A[a](v);
+  if (a === 'rWho') {
+    const x = S.players.find(y => y.id === +v); if (!x) return;
+    V = { pinFor: x, step: x.pin ? 'enter' : 'create' }; startPin(clientPin, () => { V = {}; renderClient(); }); return renderClient();
+  }
+  if (a === 'rOut') { clientSend({ t: 'bye' }); CL.me = null; localStorage.removeItem(CLIENT_KEY); V = {}; return renderClient(); }
+  clientSend({ t: 'a', a, v });
+}
+let lastClientHtml = '';
+function renderClient() {
+  const view = CL.view, me = view && view.me != null ? S.players.find(x => x.id === view.me) : null;
+  document.body.className = view && view.night && !V.pinFor ? 'night' : 'party';
+  const chip = CL.status === 'ok' ? '<span class="chip ok">📱 Connecté</span>' : CL.status === 'wait' ? '<span class="chip">Connexion…</span>' : '<span class="chip ko">Pas de connexion</span>';
+  let h = `<header><h1><span class="logo">🗣️</span> Grands Parleurs</h1><div class="hbtns">${chip}${me ? `<button class="btn small" data-a="rOut">👤 ${esc(me.name)} · Changer</button>` : ''}</div></header>`;
+  if (CL.status !== 'ok') h += `<div class="card center">${CL.status === 'nomaster' ? `<p>L'appareil maître est introuvable. Vérifie qu'il est allumé, avec la partie ouverte.</p>` : CL.status === 'ko' ? `<p>Impossible de se connecter. Vérifie ta connexion Internet.</p>` : '<p>Connexion à la partie…</p>'}<p class="mut">Code de la partie : <b>${esc(JOIN.toUpperCase())}</b></p></div>`;
+  else if (V.pinFor) h += V.wait ? `<div class="card center"><p>Vérification…</p></div>`
+    : pinPad(V.step === 'enter' ? `${esc(V.pinFor.name)}, entre ton NIP` : V.step === 'create' ? `${esc(V.pinFor.name)}, choisis ton NIP` : 'Confirme ton NIP',
+      V.step === 'create' ? 'Choisis 4 chiffres dont tu te souviendras. Ils protégeront ton rôle pendant toute la partie.' : V.step === 'create2' ? 'Entre à nouveau les mêmes 4 chiffres.' : '');
+  else if (view) h += view.html;
+  if (h === lastClientHtml) return;
+  lastClientHtml = h;
+  $app.innerHTML = h;
+  $app.classList.remove('enter');
+  document.querySelectorAll('.pcard[data-v]').forEach(el => { const p = S.players.find(x => x.id === +el.dataset.v); if (p) { const [bg, fg] = avPair(p.id); el.style.setProperty('--pc', bg); el.style.setProperty('--pt', fg); el.insertAdjacentHTML('afterbegin', avHtml(p.name, p.id)); } });
+}
 
 document.addEventListener('click', e => {
   const el = e.target.closest('[data-a]');
   if (!el || el.disabled) return;
+  if (CLIENT) return clientClick(el.dataset.a, el.dataset.v);
   const fn = A[el.dataset.a]; if (fn) fn(el.dataset.v);
 });
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'nm') { e.preventDefault(); addName(); } });
 
 // Reprise après un rafraîchissement : retour à la liste des joueurs pas encore passés
-if (S.phase === 'night' && S.night && S.night.stage === 'pass') {
+if (!CLIENT && S.phase === 'night' && S.night && S.night.stage === 'pass') {
   if (!S.night.passed) S.night.passed = S.night.order.slice(0, (S.night.idx || 0) + (S.night.doneIdx === S.night.idx ? 1 : 0));
   S.night.cur = null;
   if (S.night.passed.length >= S.night.order.length) resolveNight();
   save();
 }
-render();
+if (CLIENT) startClient(); else render();
+window.addEventListener('pagehide', () => { try { (CLIENT ? CL.peer : NET.peer).destroy(); } catch (e) { } });
+setInterval(() => { if (!CLIENT) NET.conns.forEach(c => { try { c.conn.open && c.conn.send({ t: 'ping' }); } catch (e) { } }); }, 4000);
+window.addEventListener('load', () => { if (CLIENT) clientConnect(); else if (localStorage.getItem(ROOM_KEY)) startHost(); });
 </script>
 </body>
 </html>
