@@ -106,22 +106,22 @@ const RULES = {
     <ul><li>Faire taire les Petits Faiseurs jusqu'à ce que les Grands Parleurs soient <b>au moins aussi nombreux</b> que les Petits Faiseurs encore en vie.</li></ul>
     <h3>🗣️ Tes mots farfelus</h3>
     <ul>
-      <li>Tu as reçu <b>3 mots farfelus</b> (affichés en haut de ta carte). Pendant le jour, tu dois réussir à en <b>placer un dans la conversation</b>, l'air de rien, sans te faire repérer.</li>
-      <li>Pour faire taire quelqu'un la 1<sup>re</sup> nuit, <b>chaque Grand Parleur</b> doit avoir placé au moins 1 mot ; la 2<sup>e</sup> nuit, 2 mots ; la 3<sup>e</sup> nuit, 3 mots.</li>
-      <li>Si <b>un seul Grand Parleur</b> n'a pas placé son mot, <b>personne n'est réduit au silence</b> cette nuit-là !</li>
+      <li>Tu as reçu <b>3 mots farfelus</b> (affichés en haut de ta carte). Pendant le placotage, tu dois réussir à en <b>placer un dans la conversation</b>, l'air de rien, sans te faire repérer.</li>
+      <li>Pour faire taire quelqu'un la 1<sup>re</sup> panne de courant, <b>chaque Grand Parleur</b> doit avoir placé au moins 1 mot ; la 2<sup>e</sup> panne, 2 mots ; la 3<sup>e</sup> panne, 3 mots.</li>
+      <li>Si <b>un seul Grand Parleur</b> n'a pas placé son mot, <b>personne n'est réduit au silence</b> pendant cette panne-là !</li>
       <li>Un Grand Parleur qui a placé ses 3 mots a un <b>free pass</b> pour le reste de la partie.</li>
-      <li>La nuit, sur l'iPad, tu indiques honnêtement les mots que tu as placés.</li>
+      <li>Pendant la panne, sur l'iPad, tu indiques honnêtement les mots que tu as placés.</li>
     </ul>
-    <h3>🌙 La nuit</h3>
+    <h3>🔌 La panne de courant</h3>
     <ul>
-      <li>Quand la voix dit « Le village s'endort », ferme les yeux comme tout le monde.</li>
+      <li>Quand la voix dit « Panne de courant au party ! », ferme les yeux comme tout le monde.</li>
       <li>Quand elle dit « Grands Parleurs, ouvrez les yeux », ouvre-les <b>sans bruit</b> et reconnais ta clique.</li>
       <li>Concertez-vous <b>en silence, sans toucher l'iPad</b> : pointez du doigt le joueur à faire taire, hochez ou secouez la tête jusqu'à être tous d'accord.</li>
       <li>Refermez les yeux quand la voix vous le demande.</li>
-      <li>Ensuite, tout le monde ouvre les yeux et l'iPad passe de main en main. À ton tour, entre ton NIP, touche les mots que tu as placés dans la journée (ou « Aucun »), puis <b>la victime choisie par la clique</b>.</li>
+      <li>Ensuite, tout le monde ouvre les yeux et l'iPad passe de main en main. À ton tour, entre ton NIP, touche les mots que tu as placés pendant le placotage (ou « Aucun »), puis <b>la victime choisie par la clique</b>.</li>
       <li>Si les Grands Parleurs ne choisissent pas tous la même victime, celle qui a reçu le plus de votes est réduite au silence (tirage au sort en cas d'égalité).</li>
     </ul>
-    <h3>☀️ Le jour</h3>
+    <h3>💬 Le placotage</h3>
     <ul>
       <li>Place ton mot farfelu dans la conversation, le plus naturellement possible.</li>
       <li>Fais-toi passer pour un simple Petit Faiseur : débats, accuse, vote… sans te trahir.</li>
@@ -130,18 +130,18 @@ const RULES = {
   villageois: `
     <h3>🎯 Ton objectif</h3>
     <ul><li>Démasquer et éliminer <b>tous</b> les Grands Parleurs cachés parmi les joueurs.</li></ul>
-    <h3>🌙 La nuit</h3>
+    <h3>🔌 La panne de courant</h3>
     <ul>
-      <li>Quand la voix dit « Le village s'endort », ferme les yeux et garde-les fermés jusqu'à ce qu'elle annonce « Le village se réveille ».</li>
+      <li>Quand la voix dit « Panne de courant au party ! », ferme les yeux et garde-les fermés jusqu'à ce qu'elle annonce « Le courant revient ».</li>
       <li>Pas question de tricher en regardant : les Grands Parleurs se concertent pendant ce temps !</li>
-      <li>Ensuite, tout le monde ouvre les yeux et l'iPad passe de main en main. À ton tour, entre ton NIP, dis si tu as entendu un mot bizarre dans la journée, puis touche le joueur qui l'a dit (ou celui que tu soupçonnes le plus) : ce geste <b>brouille les pistes</b>, pour que personne ne devine qui sont les Grands Parleurs. Le matin, l'app annonce le joueur le plus soupçonné par les Petits Faiseurs : un indice précieux pour le débat !</li>
+      <li>Ensuite, tout le monde ouvre les yeux et l'iPad passe de main en main. À ton tour, entre ton NIP, dis si tu as entendu un mot bizarre pendant le placotage, puis touche le joueur qui l'a dit (ou celui que tu soupçonnes le plus) : ce geste <b>brouille les pistes</b>, pour que personne ne devine qui sont les Grands Parleurs. Le matin, l'app annonce le joueur le plus soupçonné par les Petits Faiseurs : un indice précieux pour le débat !</li>
     </ul>
-    <h3>☀️ Le jour</h3>
+    <h3>💬 Le placotage</h3>
     <ul>
-      <li>Au réveil, tu découvres qui a été réduit au silence pendant la nuit.</li>
+      <li>Quand le courant revient, tu découvres qui a été réduit au silence pendant la panne.</li>
       <li>Débats avec les autres, observe les comportements et accuse les suspects.</li>
-      <li><b>Ouvre grand les oreilles :</b> les Grands Parleurs doivent glisser des mots farfelus dans la conversation pour pouvoir faire taire quelqu'un la nuit. Un mot bizarre ? C'est peut-être un Grand Parleur !</li>
-      <li>Le village vote à main levée pour bannir un joueur. Ta voix est ta seule arme !</li>
+      <li><b>Ouvre grand les oreilles :</b> les Grands Parleurs doivent glisser des mots farfelus dans la conversation pour pouvoir faire taire quelqu'un pendant la panne de courant. Un mot bizarre ? C'est peut-être un Grand Parleur !</li>
+      <li>Le party vote à main levée pour <b>slaquer</b> un joueur. Ta voix est ta seule arme !</li>
     </ul>`
 };
 
@@ -152,28 +152,28 @@ const GENERAL_RULES = `
     <li>Deux camps s'affrontent : les <b>Petits Faiseurs</b> et les <b>Grands Parleurs</b>, cachés parmi eux.</li>
     <li>Chaque joueur reçoit un rôle au hasard, protégé par un NIP secret de 4 chiffres. Il peut le consulter à tout moment avec le bouton « Mon rôle ».</li>
     <li>Le nombre de Grands Parleurs est choisi automatiquement selon le nombre de joueurs et reste secret : les Petits Faiseurs ne savent pas combien il en reste.</li>
-    <li>La partie commence par un <b>jour</b>, puis jours et nuits s'enchaînent.</li>
+    <li>Ça se passe dans un <b>party de famille</b>. La partie commence par un <b>placotage</b>, puis placotages et pannes de courant s'enchaînent.</li>
   </ul>
   <h3>🗣️ Les mots farfelus</h3>
   <ul>
-    <li>Chaque Grand Parleur reçoit 3 mots farfelus. Pendant le jour, il doit en placer un dans la conversation sans se faire repérer.</li>
-    <li>Pour faire taire quelqu'un la nuit n°1, chaque Grand Parleur en vie doit avoir placé au moins 1 mot ; la nuit n°2, 2 mots ; la nuit n°3, 3 mots. Un Grand Parleur qui a placé ses 3 mots a un free pass pour le reste de la partie.</li>
-    <li>Si un seul Grand Parleur n'a pas réussi, <b>personne n'est réduit au silence</b> cette nuit-là.</li>
+    <li>Chaque Grand Parleur reçoit 3 mots farfelus. Pendant le placotage, il doit en placer un dans la conversation sans se faire repérer.</li>
+    <li>Pour faire taire quelqu'un la panne n°1, chaque Grand Parleur en vie doit avoir placé au moins 1 mot ; la panne n°2, 2 mots ; la panne n°3, 3 mots. Un Grand Parleur qui a placé ses 3 mots a un free pass pour le reste de la partie.</li>
+    <li>Si un seul Grand Parleur n'a pas réussi, <b>personne n'est réduit au silence</b> pendant cette panne-là.</li>
     <li>Les Grands Parleurs déclarent eux-mêmes, en secret et sur l'honneur, les mots qu'ils ont placés.</li>
   </ul>
-  <h3>🌙 La nuit</h3>
+  <h3>🔌 La panne de courant</h3>
   <ul>
-    <li>Une voix guide la nuit (bouton « Voix » pour la couper ; les consignes restent aussi à l'écran). Personne ne touche l'iPad tant que les yeux sont fermés.</li>
-    <li>« Le village s'endort » : tout le monde ferme les yeux.</li>
+    <li>Une voix guide la panne de courant (bouton « Voix » pour la couper ; les consignes restent aussi à l'écran). Personne ne touche l'iPad tant que les yeux sont fermés.</li>
+    <li>« Panne de courant au party ! » : tout le monde ferme les yeux.</li>
     <li>« Grands Parleurs, ouvrez les yeux » : seuls les Grands Parleurs ouvrent les yeux, se reconnaissent et choisissent leur victime <b>en silence, en la pointant du doigt</b>, pendant le temps de concertation choisi.</li>
-    <li>« Grands Parleurs, fermez les yeux », puis « Tout le monde ouvre les yeux ».</li>
-    <li>L'iPad passe alors de main en main : chacun entre son NIP. Les Grands Parleurs indiquent les mots placés dans la journée et touchent la victime convenue ; les Petits Faiseurs disent s'ils ont entendu un mot bizarre et touchent un suspect (ce qui brouille les pistes ; le matin, l'app annonce le joueur le plus soupçonné). Le bouton « Confirmer » reste bloqué quelques secondes pour tout le monde.</li>
+    <li>« Grands Parleurs, fermez les yeux », puis « Le courant revient ! Tout le monde ouvre les yeux ».</li>
+    <li>L'iPad passe alors de main en main : chacun entre son NIP. Les Grands Parleurs indiquent les mots placés pendant le placotage et touchent la victime convenue ; les Petits Faiseurs disent s'ils ont entendu un mot bizarre et touchent un suspect (ce qui brouille les pistes ; le matin, l'app annonce le joueur le plus soupçonné). Le bouton « Confirmer » reste bloqué quelques secondes pour tout le monde.</li>
     <li>Si les Grands Parleurs n'ont pas tous choisi la même victime, la plus votée est réduite au silence (tirage au sort en cas d'égalité).</li>
   </ul>
-  <h3>☀️ Le jour</h3>
+  <h3>💬 Le placotage</h3>
   <ul>
-    <li>Le village se réveille et découvre la victime de la nuit.</li>
-    <li>Les joueurs débattent (un minuteur est disponible), puis votent à main levée. Le joueur le plus voté est banni du village et son rôle est révélé.</li>
+    <li>Le courant revient et le party découvre la victime de la panne.</li>
+    <li>Les joueurs débattent (un minuteur est disponible), puis votent à main levée. Le joueur le plus voté est <b>slaqué</b> du party et son rôle est révélé.</li>
     <li>Les joueurs éliminés ne parlent plus et ne votent plus.</li>
   </ul>
   <h3>🏆 Fin de la partie</h3>
@@ -312,9 +312,9 @@ function distView() {
   const left = S.players.filter(p => !p.pin).length;
   return `<div class="card center"><h2>Découverte des rôles</h2>
     <p>Chaque joueur, à son tour, prend l'iPad, touche son nom, choisit un <b>NIP secret à 4 chiffres</b> et découvre son rôle.</p>
-    <p class="mut">Retiens bien ton NIP : il te permettra de revoir ton rôle, et de faire ton choix chaque nuit.</p></div>
+    <p class="mut">Retiens bien ton NIP : il te permettra de revoir ton rôle, et de faire ton choix à chaque panne de courant.</p></div>
   <div class="grid">${S.players.map(p => `<div class="pcard ${p.pin ? 'ok' : ''}" data-a="who" data-v="${p.id}">${esc(p.name)}<small>${p.pin ? '✓ Rôle découvert' : 'Touche pour découvrir'}</small></div>`).join('')}</div>
-  <div style="margin-top:20px"><button class="btn primary block" data-a="startGame" ${left ? 'disabled' : ''}>${left ? `En attente de ${pl(left, 'joueur', 'joueurs')}…` : '☀️ Que la première journée commence !'}</button></div>`;
+  <div style="margin-top:20px"><button class="btn primary block" data-a="startGame" ${left ? 'disabled' : ''}>${left ? `En attente de ${pl(left, 'joueur', 'joueurs')}…` : '💬 Que le placotage commence !'}</button></div>`;
 }
 
 /* ---------- accès secret au rôle ---------- */
@@ -351,14 +351,14 @@ function roleCard(p) {
     const used = p.used || [];
     const words = (p.words || []).map(w => used.includes(w) ? `<s>${esc(w)}</s> ✅` : `<b>${esc(w)}</b>`).join(' · ');
     pack = `<div class="pack" style="margin-bottom:10px">🗣️ Tes mots farfelus : ${words}<br><small>${used.length >= WORDS_PER_WOLF ? 'Tes 3 mots sont placés : free pass pour le reste de la partie !' : `Mots placés : ${used.length}/${WORDS_PER_WOLF}`}</small></div>`
-      + `<div class="pack">${others.length ? `🗣️ Ta clique : ${others.map(w => w.alive ? `<b>${esc(w.name)}</b>` : `<s>${esc(w.name)}</s> (éliminé)`).join(', ')}` : '🗣️ Tu es le seul Grand Parleur du village.'}</div>`;
+      + `<div class="pack">${others.length ? `🗣️ Ta clique : ${others.map(w => w.alive ? `<b>${esc(w.name)}</b>` : `<s>${esc(w.name)}</s> (éliminé)`).join(', ')}` : '🗣️ Tu es le seul Grand Parleur du party.'}</div>`;
   }
   return `<div class="role ${R.cls}"><div class="ricon">${R.icon}</div><p class="who">${esc(p.name)}, tu es</p><h2 class="rname">${R.name}</h2>
     ${p.alive ? '' : '<p class="deadnote">💀 Tu as été éliminé(e). Reste silencieux et ne révèle rien !</p>'}
     ${pack}${RULES[p.role]}</div>`;
 }
 
-/* ---------- nuit ---------- */
+/* ---------- panne de courant (nuit) ---------- */
 let frVoice = null;
 function pickVoice() { const vs = speechSynthesis.getVoices(); frVoice = vs.find(v => /fr[-_]CA/i.test(v.lang)) || vs.find(v => /^fr/i.test(v.lang)) || null; }
 if ('speechSynthesis' in window) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
@@ -374,15 +374,15 @@ function startNight() {
 function nightView() {
   const N = S.night;
   const step = N.stage === 'pass' ? (V.nstep && ['pass', 'pin', 'act'].includes(V.nstep) ? V.nstep : 'pass') : (V.nstep || 'intro');
-  const hdr = `<div class="phase">🌙 Nuit ${S.nightNo}</div>`;
+  const hdr = `<div class="phase">🔌 Panne de courant n°${S.nightNo}</div>`;
   const ct = `<div class="timer" id="ct"></div>`;
   const cs = S.consultS || 45;
-  if (step === 'intro') return hdr + `<div class="card center"><div style="font-size:70px">🌙</div><h2>La nuit tombe sur le village…</h2>
-    <p>Une fois le bouton touché, <b>plus personne ne touche l'iPad</b> : la voix guide toute la nuit.</p>
+  if (step === 'intro') return hdr + `<div class="card center"><div style="font-size:70px">🔌</div><h2>Le party va bientôt manquer de courant…</h2>
+    <p>Une fois le bouton touché, <b>plus personne ne touche l'iPad</b> : la voix guide toute la panne.</p>
     <p class="mut">Temps de concertation des Grands Parleurs :</p>
     <div class="row c">${[30, 45, 60, 90].map(x => `<button class="btn small ${x === cs ? 'primary' : ''}" data-a="nDur" data-v="${x}">${x} s</button>`).join('')}</div>
-    <button class="btn primary" data-a="nSleep" style="margin-top:20px">Le village s'endort</button></div>`;
-  if (step === 'sleep') return hdr + `<div class="card center"><div style="font-size:70px">😴</div><h2>Le village s'endort…</h2><p>Tout le monde ferme les yeux.</p>${ct}</div>`;
+    <button class="btn primary" data-a="nSleep" style="margin-top:20px">🔌 Panne de courant !</button></div>`;
+  if (step === 'sleep') return hdr + `<div class="card center"><div style="font-size:70px">😴</div><h2>Panne de courant au party !</h2><p>Tout le monde ferme les yeux.</p>${ct}</div>`;
   if (step === 'consult') return hdr + `<div class="card center"><div style="font-size:70px">🗣️</div><h2 style="font-size:30px">Grands Parleurs, ouvrez les yeux</h2>
     <p>Reconnaissez-vous et choisissez votre victime <b>en silence, en la pointant du doigt</b>.</p><p class="mut">Ne touchez pas l'iPad.</p>${ct}</div>`;
   if (step === 'wolfSleep') return hdr + `<div class="card center"><div style="font-size:70px">😴</div><h2>Grands Parleurs, fermez les yeux…</h2>${ct}</div>`;
@@ -406,14 +406,14 @@ function actView(p) {
   if (isW) {
     const left = (p.words || []).filter(w => !(p.used || []).includes(w));
     if (!left.length && V.ans == null) V.ans = [];
-    q = 'Quels mots as-tu réussi à placer aujourd\'hui ?';
+    q = 'Quels mots as-tu réussi à placer pendant le placotage ?';
     chips = left.length ? left.map(w => chip(esc(w), esc(w), (V.ans || []).includes(w))).join('') + chip('__none', 'Aucun', V.ans && !V.ans.length)
       : chip('__pass', '✅ Free pass : tes 3 mots sont placés', true);
   } else {
-    q = 'As-tu entendu un mot bizarre aujourd\'hui ?';
+    q = 'As-tu entendu un mot bizarre pendant le placotage ?';
     chips = chip('oui', 'Oui', V.ans === 'oui') + chip('non', 'Non', V.ans === 'non');
   }
-  const hint = isW ? 'Touche la victime choisie par la clique cette nuit.' : 'Qui l\'a dit ? Sinon, touche le joueur que tu soupçonnes le plus.';
+  const hint = isW ? 'Touche la victime choisie par la clique.' : 'Qui l\'a dit ? Sinon, touche le joueur que tu soupçonnes le plus.';
   return `<div class="card center"><h2>Fais ton choix</h2><p>${q}</p><div class="row c">${chips}</div><p>${hint}</p><p class="err">${V.err || '&nbsp;'}</p></div>
     <div class="grid">${targets.map(t => `<div class="pcard ${V.sel === t.id ? 'sel' : ''}" data-a="pick" data-v="${t.id}">${esc(t.name)}</div>`).join('')}</div>
     <div style="margin-top:18px"><button id="cf" class="btn primary block" data-a="nConfirm" disabled>Confirmer</button></div>`;
@@ -448,18 +448,18 @@ function tickCountdown() {
   if (V.nstep === 'consult' && left === 10 && !V.warned) { V.warned = true; speak('Encore dix secondes.'); }
   if (left <= 0 && V.onDone) { const f = V.onDone; V.onDone = null; V.until = null; f(); }
 }
-/* ---------- jour ---------- */
+/* ---------- placotage (jour) ---------- */
 function morningView() {
   const v = S.lastVictim != null ? P(S.lastVictim) : null;
-  if (!V.revealed) return `<div class="phase">☀️ Jour ${S.nightNo + 1}</div><div class="card center"><div style="font-size:70px">🌅</div>
-    <h2>Le jour se lève sur le village…</h2><p>Tout le monde se réveille et se rassemble autour de l'iPad.</p>
-    <button class="btn primary" data-a="reveal" style="margin-top:10px">Découvrir ce qui s'est passé cette nuit</button></div>`;
-  if (!v) return `<div class="phase">☀️ Jour ${S.nightNo + 1}</div><div class="card center"><div style="font-size:70px">😅</div>
-    <h2>Personne n'a été réduit au silence cette nuit !</h2><p>Les Grands Parleurs n'ont pas tous réussi à placer leur mot farfelu… ils sont restés sans voix.</p>
+  if (!V.revealed) return `<div class="phase">💬 Placotage n°${S.nightNo + 1}</div><div class="card center"><div style="font-size:70px">💡</div>
+    <h2>Le courant revient !</h2><p>Tout le monde se réveille et se rassemble autour de l'iPad.</p>
+    <button class="btn primary" data-a="reveal" style="margin-top:10px">Découvrir ce qui s'est passé pendant la panne</button></div>`;
+  if (!v) return `<div class="phase">💬 Placotage n°${S.nightNo + 1}</div><div class="card center"><div style="font-size:70px">😅</div>
+    <h2>Personne n'a été réduit au silence pendant la panne !</h2><p>Les Grands Parleurs n'ont pas tous réussi à placer leur mot farfelu… ils sont restés sans voix.</p>
     ${suspectsHtml()}
     <div style="margin-top:14px"><button class="btn primary" data-a="toDay">Commencer le débat</button></div></div>`;
-  return `<div class="phase">☀️ Jour ${S.nightNo + 1}</div><div class="card center"><div style="font-size:70px">💀</div>
-    <p>Cette nuit, les Grands Parleurs ont fait taire…</p><div class="big">${esc(v.name)}</div>
+  return `<div class="phase">💬 Placotage n°${S.nightNo + 1}</div><div class="card center"><div style="font-size:70px">💀</div>
+    <p>Pendant la panne, les Grands Parleurs ont fait taire…</p><div class="big">${esc(v.name)}</div>
     <p>qui était <span class="tag ${ROLES[v.role].cls}">${ROLES[v.role].icon} ${ROLES[v.role].name}</span></p>
     <p class="mut">${esc(v.name)} est éliminé(e) : à partir de maintenant, silence !</p>
     ${S.winner ? '' : suspectsHtml()}
@@ -467,36 +467,36 @@ function morningView() {
 }
 function suspectsHtml() {
   const s = (S.lastSuspects || []).map(id => `<b>${esc(P(id).name)}</b>`);
-  const txt = !s.length ? 'Aucun soupçon des Petits Faiseurs cette nuit.'
-    : s.length === 1 ? `🔎 Le joueur le plus soupçonné par les Petits Faiseurs cette nuit : ${s[0]}`
-    : `🔎 Les joueurs les plus soupçonnés par les Petits Faiseurs cette nuit (à égalité) : ${s.slice(0, -1).join(', ')} et ${s[s.length - 1]}`;
+  const txt = !s.length ? 'Aucun soupçon des Petits Faiseurs pendant la panne.'
+    : s.length === 1 ? `🔎 Le joueur le plus soupçonné par les Petits Faiseurs pendant la panne : ${s[0]}`
+    : `🔎 Les joueurs les plus soupçonnés par les Petits Faiseurs pendant la panne (à égalité) : ${s.slice(0, -1).join(', ')} et ${s[s.length - 1]}`;
   return `<div class="card" style="margin:14px 0 0">${txt}</div>`;
 }
 const fmt = s => `${Math.floor(Math.abs(s) / 60)}:${String(Math.abs(s) % 60).padStart(2, '0')}`;
 function dayView() {
   const a = alive(), sel = V.sel != null ? P(V.sel) : null;
-  return `<div class="phase">☀️ Jour ${S.nightNo + 1} — Débat et bannissement</div>
-  ${S.nightNo ? suspectsHtml() : `<div class="card center"><h2 style="margin-top:0">🌞 Premier jour</h2><p style="margin:0">Pas encore de victime. Grands Parleurs, c'est le moment de placer votre premier mot farfelu dans la conversation… Petits Faiseurs, ouvrez grand les oreilles !</p></div>`}
+  return `<div class="phase">💬 Placotage n°${S.nightNo + 1} — Débat et vote</div>
+  ${S.nightNo ? suspectsHtml() : `<div class="card center"><h2 style="margin-top:0">💬 Premier placotage</h2><p style="margin:0">Pas encore de victime. Grands Parleurs, c'est le moment de placer votre premier mot farfelu dans la conversation… Petits Faiseurs, ouvrez grand les oreilles !</p></div>`}
   <div class="card center"><p class="mut" style="margin-top:0">Un doute sur ton rôle ? Consulte-le en secret avec ton NIP.</p>
     <button class="btn primary" data-a="myRole">🔒 Consulter mon rôle</button></div>
   <div class="card center"><h2>Minuteur du débat</h2>
     <div class="timer ${T.rem <= 0 ? 'over' : ''}" id="tm">${fmt(T.rem)}</div>
     <div class="row c">${[2, 3, 5].map(m => `<button class="btn small" data-a="tset" data-v="${m * 60}">${m} min</button>`).join('')}
       <button class="btn small primary" data-a="ttoggle">${T.run ? '⏸ Pause' : '▶︎ Démarrer'}</button></div></div>
-  <div class="card"><h2>⚖️ Bannir un joueur du village</h2>
-    <p class="mut">Tout le village (les joueurs encore en vie) débat, puis vote à main levée pour bannir le joueur qu'il soupçonne d'être un Grand Parleur. Touchez le joueur qui a reçu le plus de votes.</p>
+  <div class="card"><h2>⚖️ Slaquer un joueur du party</h2>
+    <p class="mut">Tout le party (les joueurs encore en vie) placote, puis vote à main levée pour slaquer le joueur qu'il soupçonne d'être un Grand Parleur. Touchez le joueur qui a reçu le plus de votes.</p>
     <div class="grid">${a.map(p => `<div class="pcard ${V.sel === p.id ? 'sel' : ''}" data-a="pick" data-v="${p.id}">${esc(p.name)}</div>`).join('')}</div>
-    <div class="row c" style="margin-top:18px"><button class="btn" data-a="noElim">Ne bannir personne</button>
-      <button class="btn danger" data-a="elim" ${sel ? '' : 'disabled'}>Bannir ${sel ? esc(sel.name) : '…'}</button></div></div>`;
+    <div class="row c" style="margin-top:18px"><button class="btn" data-a="noElim">Ne slaquer personne</button>
+      <button class="btn danger" data-a="elim" ${sel ? '' : 'disabled'}>Slaquer ${sel ? esc(sel.name) : '…'}</button></div></div>`;
 }
 function dayResultView() {
   const e = S.lastElim != null ? P(S.lastElim) : null;
-  const body = e ? `<div style="font-size:70px">⚖️</div><p>Le village a décidé de bannir…</p><div class="big">${esc(e.name)}</div>
+  const body = e ? `<div style="font-size:70px">⚖️</div><p>Le party a décidé de slaquer…</p><div class="big">${esc(e.name)}</div>
       <p>qui était <span class="tag ${ROLES[e.role].cls}">${ROLES[e.role].icon} ${ROLES[e.role].name}</span></p>
-      <p class="mut">${e.role === 'loup' ? 'Bien joué, village !' : 'Oups… un innocent de moins.'}</p>`
-    : `<div style="font-size:70px">🤷</div><h2>Le village n'a banni personne aujourd'hui.</h2>`;
-  return `<div class="phase">☀️ Jour ${S.nightNo + 1}</div><div class="card center">${body}
-    <div style="margin-top:14px">${S.winner ? '<button class="btn primary" data-a="toEnd">Voir le résultat</button>' : '<button class="btn primary" data-a="startNight">🌙 La nuit tombe…</button>'}</div></div>`;
+      <p class="mut">${e.role === 'loup' ? 'Bien joué, le party !' : 'Oups… un innocent de moins.'}</p>`
+    : `<div style="font-size:70px">🤷</div><h2>Le party n'a slaqué personne cette fois-ci.</h2>`;
+  return `<div class="phase">💬 Placotage n°${S.nightNo + 1}</div><div class="card center">${body}
+    <div style="margin-top:14px">${S.winner ? '<button class="btn primary" data-a="toEnd">Voir le résultat</button>' : '<button class="btn primary" data-a="startNight">🔌 Vers la panne de courant…</button>'}</div></div>`;
 }
 function endView() {
   const v = S.winner === 'village';
@@ -560,7 +560,7 @@ const A = {
   nDur: x => { S.consultS = +x; save(); render(); },
   nSleep: () => {
     const cs = S.consultS || 45;
-    speak('Le village s\'endort. Tout le monde ferme les yeux.');
+    speak('Panne de courant au party ! Tout le monde ferme les yeux.');
     V.nstep = 'sleep';
     countdown(CLOSE_EYES_MS, () => {
       V.nstep = 'consult';
@@ -572,7 +572,7 @@ const A = {
         countdown(WOLF_SLEEP_MS, () => {
           S.night.stage = 'pass'; save();
           V = { nstep: 'pass' };
-          speak('Tout le monde ouvre les yeux. L\'iPad va maintenant passer de main en main.');
+          speak('Le courant revient ! Tout le monde ouvre les yeux. L\'iPad va maintenant passer de main en main.');
           render();
         });
         render();
@@ -619,11 +619,11 @@ const A = {
   },
   elim: () => {
     const p = P(V.sel); if (!p) return;
-    ask(`Bannir <b>${esc(p.name)}</b> du village ? Son rôle sera révélé à tous.`, 'Bannir', () => {
+    ask(`Slaquer <b>${esc(p.name)}</b> du party ? Son rôle sera révélé à tous.`, 'Slaquer', () => {
       stopTimer(); p.alive = false; S.lastElim = p.id; S.winner = checkWin(); S.phase = 'dayResult'; save(); V = {}; render();
     }, true);
   },
-  noElim: () => ask('Ne bannir personne aujourd\'hui ?', 'Confirmer', () => { stopTimer(); S.lastElim = null; S.phase = 'dayResult'; save(); V = {}; render(); }),
+  noElim: () => ask('Ne slaquer personne cette fois-ci ?', 'Confirmer', () => { stopTimer(); S.lastElim = null; S.phase = 'dayResult'; save(); V = {}; render(); }),
   again: () => { S = freshState(S.names); save(); V = {}; render(); },
   newGame: () => { S = freshState([]); save(); V = {}; render(); }
 };
