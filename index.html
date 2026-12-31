@@ -245,7 +245,7 @@ const GENERAL_RULES = `
   <h3>🎭 Rôles optionnels</h3>
   <ul>
     <li>À la configuration, on peut activer des rôles spéciaux. Chacun est donné en secret à un Petit Faiseur.</li>
-    <li>🔍 <b>Matante écornifleuse</b> : à chaque panne de courant, elle découvre le rôle d'un joueur.</li>
+    <li>🔍 <b>Matante écornifleuse</b> : pendant une panne de courant, elle découvre le rôle d'un joueur, 3 fois par partie.</li>
     <li>👵 <b>Grand-Mère</b> : à chaque panne, elle protège un joueur (jamais le même deux fois de suite).</li>
     <li>😤 <b>Beau-frère chialeux</b> : quand il est éliminé, il slaque immédiatement un joueur de son choix.</li>
     <li>🤪 <b>Ti-Coune</b> : si le party le slaque, il reste dans le party mais ne vote plus.</li>
@@ -280,7 +280,8 @@ const canRecruit = p => p.role === 'loup' && !(S.night && S.night.blocked) && !S
 
 /* ---------- état ---------- */
 const SPECIAL = {
-  matante: { name: 'Matante écornifleuse', icon: '🔍', power: `<li>À chaque panne de courant, pendant le tour de table, tu touches un joueur et tu découvres <b>son rôle</b> en secret.</li>
+  matante: { name: 'Matante écornifleuse', icon: '🔍', power: `<li>Pendant une panne de courant, tu touches un joueur et tu découvres <b>son rôle</b> en secret. Tu peux le faire <b>3 fois par partie</b>.</li>
+      <li>Après tes 3 découvertes, tu touches quand même un joueur à chaque panne, pour camoufler ton tour.</li>
       <li>Tes découvertes restent affichées sur ta carte de rôle.</li>
       <li>Guide le party avec tes infos… sans trop te dévoiler, sinon les Grands Parleurs vont te faire taire !</li>` },
   grandmere: { name: 'Grand-Mère', icon: '👵', power: `<li>À chaque panne de courant, pendant le tour de table, tu touches un joueur à <b>protéger</b> (tu peux te choisir toi-même).</li>
@@ -328,6 +329,8 @@ if (!/rejoindre=/.test(location.hash)) fetch('mots-famille.json', { cache: 'no-c
 }).catch(() => { });
 const EMO = (() => { try { return JSON.parse(localStorage.getItem(EMO_KEY)) || {}; } catch (e) { return {}; } })();
 const EMOJIS = ['🦊', '🐻', '🐼', '🐸', '🦉', '🐙', '🦄', '🐢', '🦝', '🐧', '🦁', '🐷', '🐮', '🐔', '🦆', '🐟', '🦋', '🐝', '🍁', '🌲', '⛄', '🔥', '⭐', '🌈', '🍕', '🍟', '🥞', '🍩', '🧀', '🥨', '🎸', '🎩', '👑', '🤠', '🧙', '🤖', '👻', '💩', '🚀', '🏒'];
+const MATANTE_MAX = 3;
+const peeksLeft = p => MATANTE_MAX - (p.seen || []).length;
 const roleSeen = p => p.pin && p.looked !== false;
 const tagOf = p => `<span class="tag ${ROLES[p.role].cls}">${ROLES[p.role].icon} ${ROLES[p.role].name}</span>`;
 
@@ -574,7 +577,7 @@ function roleCard(p) {
   }
   if (p.recruited) pack = `<div class="pack" style="margin-bottom:10px">🤝 Tu as accepté l'ultimatum : tu es maintenant un Grand Parleur ! Tes mots sont exigés à partir de la panne qui suit ton recrutement.</div>` + pack;
   if (p.role === 'fouineux' && S.foWord) pack = `<div class="pack">👂 Un des mots farfelus des Grands Parleurs : <b>« ${esc(S.foWord)} »</b></div>`;
-  if (p.role === 'matante') pack = `<div class="pack">🔍 Tes découvertes : ${(p.seen || []).length ? p.seen.map(id => `<b>${esc(P(id).name)}</b> : ${ROLES[P(id).role].name}`).join(' · ') : 'aucune pour l\'instant'}</div>`;
+  if (p.role === 'matante') pack = `<div class="pack">🔍 Tes découvertes (${(p.seen || []).length}/${MATANTE_MAX}) : ${(p.seen || []).length ? p.seen.map(id => `<b>${esc(P(id).name)}</b> : ${ROLES[P(id).role].name}`).join(' · ') : 'aucune pour l\'instant'}</div>`;
   if (p.role === 'ticoune' && p.outed) pack = `<div class="pack">🤪 Le party t'a déjà slaqué une fois : tu restes, mais tu ne votes plus.</div>`;
   return `<div class="role ${R.cls}"><div class="ricon">${R.icon}</div><p class="who">${esc(p.name)}, tu es</p><h2 class="rname">${R.name}</h2>
     ${p.alive ? '' : '<p class="deadnote">💀 Tu as été éliminé(e). Reste silencieux et ne révèle rien !</p>'}
@@ -697,8 +700,9 @@ function actView(p) {
     hint = last ? `Touche un joueur (toi compris). Pas ${esc(last.name)} : tu l'as protégé(e) la dernière fois.` : 'Touche un joueur (toi compris).';
   } else if (p.role === 'matante') {
     if (V.ans == null) V.ans = [];
-    q = '🔍 Qui veux-tu espionner ?'; chips = '';
-    hint = 'Touche un joueur pour découvrir son rôle en secret.';
+    const left = peeksLeft(p); chips = '';
+    q = left > 0 ? '🔍 Qui veux-tu espionner ?' : '🔍 Tes 3 découvertes sont utilisées.';
+    hint = left > 0 ? `Touche un joueur pour découvrir son rôle en secret. Il te reste ${pl(left, 'découverte', 'découvertes')}.` : 'Touche un joueur pour camoufler ton tour.';
   } else {
     q = 'As-tu entendu un mot bizarre pendant le placotage ?';
     chips = chip('oui', 'Oui', V.ans === 'oui') + chip('non', 'Non', V.ans === 'non');
@@ -1012,7 +1016,7 @@ const A = {
     if (p.role === 'loup') { if (V.mode === 'recruit' && canRecruit(p)) { S.recruit = { by: p.id, target: V.sel, night: S.nightNo }; S.recruitUsed = true; N.rec = { by: p.id, target: V.sel }; } else if (!(p.recruited && p.joined === S.nightNo)) N.votes[p.id] = V.sel;
       const nw = V.ans.filter(w => p.words.includes(w) && !(p.used || []).includes(w)); p.used = (p.used || []).concat(nw); if (nw.length) (N.placed = N.placed || {})[p.id] = nw; }
     else if (p.role === 'grandmere') N.protect = V.sel;
-    else if (p.role === 'matante') { p.seen = (p.seen || []).concat(V.sel); V.peek = V.sel; (N.peeks = N.peeks || {})[p.id] = V.sel; }
+    else if (p.role === 'matante') { if (peeksLeft(p) <= 0) V.peek = null; else { p.seen = (p.seen || []).concat(V.sel); V.peek = V.sel; (N.peeks = N.peeks || {})[p.id] = V.sel; } }
     else (N.sus = N.sus || {})[p.id] = V.sel;
     if (!N.passed.includes(p.id)) N.passed.push(p.id); V.done = true; V.doneAt = Date.now(); save(); render();
   },
