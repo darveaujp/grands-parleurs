@@ -125,7 +125,7 @@ const RULES = {
     <ul>
       <li>Quand la voix dit « Le village s'endort », ferme les yeux et garde-les fermés jusqu'à ce qu'elle annonce « Le village se réveille ».</li>
       <li>Pas question de tricher en regardant : les loups-garous se concertent pendant ce temps !</li>
-      <li>Ensuite, tout le monde ouvre les yeux et l'iPad passe de main en main. À ton tour, entre ton NIP et touche le joueur que tu soupçonnes le plus : ce geste sert seulement à <b>brouiller les pistes</b>, pour que personne ne devine qui sont les loups.</li>
+      <li>Ensuite, tout le monde ouvre les yeux et l'iPad passe de main en main. À ton tour, entre ton NIP et touche le joueur que tu soupçonnes le plus : ce geste <b>brouille les pistes</b>, pour que personne ne devine qui sont les loups. Le matin, l'app annonce le joueur le plus soupçonné par les villageois : un indice précieux pour le débat !</li>
     </ul>
     <h3>☀️ Le jour</h3>
     <ul>
@@ -149,7 +149,7 @@ const GENERAL_RULES = `
     <li>« Le village s'endort » : tout le monde ferme les yeux.</li>
     <li>« Loups-garous, ouvrez les yeux » : seuls les loups ouvrent les yeux, se reconnaissent et choisissent leur victime <b>en silence, en la pointant du doigt</b>, pendant le temps de concertation choisi.</li>
     <li>« Loups-garous, fermez les yeux », puis « Tout le monde ouvre les yeux ».</li>
-    <li>L'iPad passe alors de main en main : chacun entre son NIP. Les loups touchent la victime convenue, les villageois touchent un suspect (pour brouiller les pistes). Le bouton « Confirmer » reste bloqué quelques secondes pour tout le monde.</li>
+    <li>L'iPad passe alors de main en main : chacun entre son NIP. Les loups touchent la victime convenue, les villageois touchent un suspect (ce qui brouille les pistes ; le matin, l'app annonce le joueur le plus soupçonné). Le bouton « Confirmer » reste bloqué quelques secondes pour tout le monde.</li>
     <li>Si les loups n'ont pas tous choisi la même victime, la plus votée est dévorée (tirage au sort en cas d'égalité).</li>
   </ul>
   <h3>☀️ Le jour</h3>
@@ -379,6 +379,10 @@ function resolveNight() {
   const top = keys.filter(k => tally[k] === max);
   const victim = +top[rnd(top.length)];
   P(victim).alive = false;
+  const st = {};
+  Object.values(N.sus || {}).forEach(t => { if (P(t).alive) st[t] = (st[t] || 0) + 1; });
+  const sm = Math.max(0, ...Object.values(st));
+  S.lastSuspects = sm ? Object.keys(st).filter(k => st[k] === sm).map(Number) : [];
   S.lastVictim = victim; S.winner = checkWin(); S.phase = 'morning'; V = {};
 }
 function tickCountdown() {
@@ -401,12 +405,21 @@ function morningView() {
     <p>Cette nuit, les loups-garous ont dévoré…</p><div class="big">${esc(v.name)}</div>
     <p>qui était <span class="tag ${ROLES[v.role].cls}">${ROLES[v.role].icon} ${ROLES[v.role].name}</span></p>
     <p class="mut">${esc(v.name)} est éliminé(e) : à partir de maintenant, silence !</p>
+    ${S.winner ? '' : suspectsHtml()}
     <div style="margin-top:14px">${S.winner ? '<button class="btn primary" data-a="toEnd">Voir le résultat</button>' : '<button class="btn primary" data-a="toDay">Commencer le débat</button>'}</div></div>`;
+}
+function suspectsHtml() {
+  const s = (S.lastSuspects || []).map(id => `<b>${esc(P(id).name)}</b>`);
+  const txt = !s.length ? 'Aucun soupçon des villageois cette nuit.'
+    : s.length === 1 ? `🔎 Le joueur le plus soupçonné par les villageois cette nuit : ${s[0]}`
+    : `🔎 Les joueurs les plus soupçonnés par les villageois cette nuit (à égalité) : ${s.slice(0, -1).join(', ')} et ${s[s.length - 1]}`;
+  return `<div class="card" style="margin:14px 0 0">${txt}</div>`;
 }
 const fmt = s => `${Math.floor(Math.abs(s) / 60)}:${String(Math.abs(s) % 60).padStart(2, '0')}`;
 function dayView() {
   const a = alive(), sel = V.sel != null ? P(V.sel) : null;
   return `<div class="phase">☀️ Jour ${S.nightNo} — Débat et bannissement</div>
+  ${suspectsHtml()}
   <div class="card center"><p class="mut" style="margin-top:0">Un doute sur ton rôle ? Consulte-le en secret avec ton NIP.</p>
     <button class="btn primary" data-a="myRole">🔒 Consulter mon rôle</button></div>
   <div class="card center"><h2>Minuteur du débat</h2>
@@ -520,7 +533,7 @@ const A = {
     if (V.sel == null || Date.now() - V.actStart < MIN_ACT_MS) return;
     const N = S.night, p = P(N.order[N.idx]);
     if (p.role === 'loup' && P(V.sel).role === 'loup') { V.err = 'Ce joueur fait partie de ta meute. Choisis un villageois.'; V.sel = null; render(); return; }
-    if (p.role === 'loup') N.votes[p.id] = V.sel;
+    if (p.role === 'loup') N.votes[p.id] = V.sel; else (N.sus = N.sus || {})[p.id] = V.sel;
     N.idx++; V = { nstep: 'pass' };
     if (N.idx >= N.order.length) resolveNight();
     save(); render();
